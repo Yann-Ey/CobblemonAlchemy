@@ -38,6 +38,10 @@ public class AlchemyConfig {
         /** Niveaux d'expérience donnés au lancement, pour fabriquer les premiers Pokémon. */
         public int startLevels = 5;
         public boolean endOfGameStats = true;
+        /** Une espèce que deux joueurs possèdent disparaît des deux équipes. */
+        public boolean cancelDuplicates = true;
+        /** Chaque joueur peut protéger un seul Pokémon de l'annulation. */
+        public boolean padlock = true;
 
         // Arène (reprise du mod gambling : même stade, recollé dans le ciel au-dessus de 0,0)
         public int arenaLevel = 50;

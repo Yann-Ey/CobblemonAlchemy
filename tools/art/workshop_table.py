@@ -3,8 +3,8 @@
 
 Aucune texture de Minecraft ou de Cobblemon n'est copiée. Planche 512x256 :
 - la table en (0, 0), 384x240, soit 24x15 tuiles ;
-- le contour de la Poké Ball, en blanc, en (400, 0), 96x96 (le jeu le teinte) ;
-- les huit badges de Kanto en (400, 112), 11x11 chacun, tous les 12 pixels.
+- les huit badges de Kanto en (400, 112), 11x11 chacun, tous les 12 pixels ;
+- le cadenas en (400, 128), 16x16, et sa petite version en (420, 128), 7x8.
 Les positions sont reprises dans WorkshopScreen : changer l'une oblige à changer l'autre.
 """
 import random
@@ -87,6 +87,33 @@ CORNER = """
 0433333333333310
 0311111111111110
 0000000000000000"""
+PADLOCK = """
+................
+.....000000.....
+....04444440....
+...0440000440...
+...040....040...
+...040....040...
+..000000000000..
+..022222222210..
+..021111111130..
+..021110011130..
+..021110011130..
+..021111011130..
+..021110011130..
+..011111111130..
+..033333333330..
+..000000000000.."""
+SMALL_PADLOCK = """
+..000..
+.04440.
+.04040.
+0000000
+0221130
+0210130
+0111130
+0000000"""
+PADLOCK_COLORS = {"0": (24, 15, 10), "1": (228, 166, 42), "2": (255, 224, 122), "3": (168, 104, 28), "4": (190, 194, 202)}
 # Pierre, Cascade, Foudre, Prisme, Âme, Marais, Volcan, Terre : (clair, moyen, foncé) puis le dessin.
 BADGE_ART = (
     (((190, 188, 184), (146, 142, 138), (98, 94, 92)), "...00000...|..0111220..|.011112220.|01111222230|01112222330|01122223330|01222233330|.022233330.|..0223330..|...00000...|..........."),
@@ -146,7 +173,7 @@ def ball_part(x, y):
 
 
 def ball(img, x0, y0):
-    """Grande Poké Ball peinte sur le bois ; on devine les joints des planches dessous."""
+    """Grande Poké Ball peinte sur le bois, au contour blanc (choix de Yann) ; on devine les joints des planches dessous."""
     colors = {"top": (172, 44, 34), "bottom": (170, 152, 126), "button": (120, 102, 82)}
     for y in range(96):
         for x in range(96):
@@ -154,8 +181,7 @@ def ball(img, x0, y0):
             if part is None:
                 continue
             if part == "line":
-                edge = ball_part(max(0, x - 1), max(0, y - 1)) != "line"
-                paint(img, x0 + x, y0 + y, (92, 64, 40) if edge else DARK)
+                paint(img, x0 + x, y0 + y, (240, 234, 222))
             else:
                 wood = img.getpixel((x0 + x, y0 + y))
                 light = sum(wood[:3]) / sum(TABLE[2])
@@ -236,10 +262,6 @@ def main():
         for y in (0, h - T):
             sheet.paste(corner(), (x, y))
 
-    for y in range(96):
-        for x in range(96):
-            if ball_part(x, y) == "line":
-                paint(sheet, 400 + x, y, (255, 255, 255))
     for i, (tones, art) in enumerate(BADGE_ART):
         for y, row in enumerate(art.split("|")):
             for x, c in enumerate(row[:11]):
@@ -247,6 +269,11 @@ def main():
                     paint(sheet, 400 + i * 12 + x, 112 + y, (24, 18, 16) if c == "0" else tones[int(c) - 1])
                     # Le creux vide du badge, sur le rebord.
                     paint(sheet, BADGES[0] + i * 13 + x, BADGES[1] + y, DARK if c == "0" else (34, 22, 14))
+    for art, x0 in ((PADLOCK, 400), (SMALL_PADLOCK, 420)):
+        for y, row in enumerate(art.strip("\n").split("\n")):
+            for x, c in enumerate(row):
+                if c != ".":
+                    paint(sheet, x0 + x, 128 + y, PADLOCK_COLORS[c])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(OUT)
 

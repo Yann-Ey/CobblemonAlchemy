@@ -58,7 +58,12 @@ public final class ArenaBattles {
         if (!AlchemyConfig.get().game.autoBattle) return;
         List<UUID> ids = new ArrayList<>();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (canFight(p)) ids.add(p.getUUID());
-        if (ids.size() < 2) return;
+        if (ids.size() < 2) {
+            // Toute l'équipe adverse a été annulée : le seul joueur à avoir encore un Pokémon gagne.
+            long playing = server.getPlayerList().getPlayers().stream().filter(p -> !p.isSpectator()).count();
+            if (ids.size() == 1 && playing > 1) champion(server, server.getPlayerList().getPlayer(ids.getFirst()));
+            return;
+        }
         Collections.shuffle(ids);
         holder = ids.get(0);
         waiting.addAll(ids.subList(1, ids.size()));

@@ -34,5 +34,6 @@ final class ClientGameState {
 
     static void disconnect() {
         hud = null;
+        CancelBanner.clear();
     }
 }
