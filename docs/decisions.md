@@ -3,6 +3,10 @@
 ## Choisies par Yann
 - 22/12/2026 : on combine des **éléments** (façon Infinite Craft), pas deux blocs.
 - 22/12/2026 : l'atelier est une table d'alchimiste en textures 16x16, avec des clins d'œil Pokémon (dessinée par `tools/art/workshop_table.py`).
+- 22/12/2026 : affichage en jeu sans panneau ni barre en haut : l'heure, puis la tête de chaque joueur et ses éléments. Une touche (H) le cache.
+- 22/12/2026 : ombre derrière chaque Pokémon de l'atelier.
+- 22/12/2026 : bois calme partout (Yann : « planches trop détaillées ») : lames de 16 pixels, presque unies, sans clous.
+- 22/12/2026 : menu en stand de fête foraine, repris du code commun de CobblemonShinyRace (`FairGui`, `FairButton`, `SetupScreen`).
 
 ## Choix par défaut de Claude (modifiables)
 - 5 éléments de départ, 60 min, 5 niveaux d'expérience offerts, pas de starter.

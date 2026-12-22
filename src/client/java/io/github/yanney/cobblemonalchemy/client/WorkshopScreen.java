@@ -424,7 +424,7 @@ final class WorkshopScreen extends Screen {
         }
         if (!showsPokemon()) return;
         if (outcomeAge < SUSPENSE) {
-            McGui.pokeball(g, RING_X + (outcomeAge / 2 % 2 == 0 ? 1 : -1), RING_Y, 10);
+            FairGui.sprite(g, FairGui.Sprite.BALL, RING_X - 8 + (outcomeAge / 2 % 2 == 0 ? 1 : -1), RING_Y - 8);
         } else {
             if (!model(resultModel, g, RING_X - 38, RING_Y - 38, age, partialTick)) centered(g, Component.literal("?"), RING_Y - 4, rarityColor());
         }
