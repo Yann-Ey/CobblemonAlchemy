@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "cobblemonalchemy-gametest",
+  "version": "1.0.0",
+  "name": "Cobblemon Alchemy - tests en jeu",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "io.github.yanney.cobblemonalchemy.gametest.WorkshopGameTest",
+      "io.github.yanney.cobblemonalchemy.gametest.FullGameTest"
+    ]
+  },
+  "depends": {
+    "cobblemonalchemy": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}
