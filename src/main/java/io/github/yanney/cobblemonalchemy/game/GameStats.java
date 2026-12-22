@@ -2,6 +2,9 @@ package io.github.yanney.cobblemonalchemy.game;
 
 import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.pokemon.Pokemon;
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.reflect.TypeToken;
 import io.github.yanney.cobblemonalchemy.alchemy.Workshop;
 import io.github.yanney.cobblemonalchemy.config.AlchemyConfig;
 import io.github.yanney.cobblemonalchemy.network.HudPayload;
@@ -21,6 +24,15 @@ public final class GameStats {
     private static final Map<UUID, Integer> CREATED = new HashMap<>();
 
     private GameStats() {}
+
+    static JsonElement save() {
+        return new Gson().toJsonTree(CREATED);
+    }
+
+    static void load(JsonElement saved) {
+        CREATED.clear();
+        CREATED.putAll(new Gson().fromJson(saved, new TypeToken<HashMap<UUID, Integer>>() {}));
+    }
 
     public static void reset() {
         CREATED.clear();

@@ -6,6 +6,9 @@ import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
 import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.cobblemon.mod.common.pokemon.Species;
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.reflect.TypeToken;
 import io.github.yanney.cobblemonalchemy.CobblemonAlchemy;
 import io.github.yanney.cobblemonalchemy.config.AlchemyConfig;
 import io.github.yanney.cobblemonalchemy.game.Cancellation;
@@ -69,6 +72,15 @@ public final class Workshop {
     private static final Map<UUID, State> STATES = new HashMap<>();
 
     private Workshop() {}
+
+    public static JsonElement save() {
+        return new Gson().toJsonTree(STATES);
+    }
+
+    public static void load(JsonElement saved) {
+        STATES.clear();
+        STATES.putAll(new Gson().fromJson(saved, new TypeToken<HashMap<UUID, State>>() {}));
+    }
 
     public static void reset() {
         STATES.clear();

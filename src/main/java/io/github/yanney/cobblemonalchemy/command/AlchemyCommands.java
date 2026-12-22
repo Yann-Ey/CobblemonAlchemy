@@ -51,6 +51,11 @@ public final class AlchemyCommands {
                             GameManager.start(ctx.getSource().getServer(), minutes);
                             return 1;
                         })))
+                .then(Commands.literal("resume").executes(ctx -> {
+                    if (GameManager.resume(ctx.getSource().getServer())) return 1;
+                    ctx.getSource().sendFailure(Component.translatable("game.cobblemonalchemy.not_paused"));
+                    return 0;
+                }))
                 .then(Commands.literal("stop").executes(ctx -> {
                     GameManager.stop(ctx.getSource().getServer(), true);
                     return 1;

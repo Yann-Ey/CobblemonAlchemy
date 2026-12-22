@@ -5,6 +5,10 @@ import com.cobblemon.mod.common.api.storage.PokemonStore;
 import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.cobblemon.mod.common.pokemon.Species;
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.reflect.TypeToken;
 import io.github.yanney.cobblemonalchemy.alchemy.FrenchNames;
 import io.github.yanney.cobblemonalchemy.alchemy.Workshop;
 import io.github.yanney.cobblemonalchemy.config.AlchemyConfig;
@@ -42,6 +46,23 @@ public final class Cancellation {
     private record Owned(ServerPlayer player, PokemonStore<?> store, Pokemon pokemon) {}
 
     private Cancellation() {}
+
+    static JsonObject save() {
+        Gson gson = new Gson();
+        JsonObject o = new JsonObject();
+        o.add("burned", gson.toJsonTree(BURNED.stream().map(ResourceLocation::toString).toList()));
+        o.add("locks", gson.toJsonTree(LOCKS));
+        o.add("ownedBefore", gson.toJsonTree(OWNED_BEFORE));
+        return o;
+    }
+
+    static void load(JsonObject saved) {
+        reset();
+        Gson gson = new Gson();
+        for (JsonElement id : saved.getAsJsonArray("burned")) BURNED.add(ResourceLocation.parse(id.getAsString()));
+        LOCKS.putAll(gson.fromJson(saved.get("locks"), new TypeToken<HashMap<UUID, UUID>>() {}));
+        OWNED_BEFORE.putAll(gson.fromJson(saved.get("ownedBefore"), new TypeToken<HashMap<UUID, Set<UUID>>>() {}));
+    }
 
     public static void reset() {
         BURNED.clear();

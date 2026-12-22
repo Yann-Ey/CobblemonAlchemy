@@ -24,6 +24,9 @@
 - Au Panthéon, la recette de chaque Pokémon s'affiche sous lui (`alchemy/Recipe`) : trois étapes au plus, notées sur le Pokémon lui-même. Rien pour un Pokémon attrapé hors de l'atelier.
 - Images des Pokémon : celles du pack de textures privé `fairground` s'il est installé, sinon les modèles 3D de Cobblemon. Jamais dans ce dépôt.
 - Paire sans recette : « Ça ne donne rien ». Les paires déjà essayées sont grisées.
+- La touche de combat de Cobblemon (R) est libérée toute seule au lancement : les raccourcis d'autres mods (Iris, JEI…) restés par défaut dessus sont retirés.
+- Partie gardée dans `<monde>/cobblemonalchemy/partie.json` (toutes les 10 s). Au retour, elle attend en pause que tout le monde soit là ; `/alchemy resume` repart sans attendre. `/alchemy stop` l'efface.
+- Le stade est lu en arrière-plan avec `ArenaFile`, sans tout garder en objets : `NbtIo.readCompressed` faisait planter le jeu à 2,5 Go de mémoire.
 
 ## Pas encore fait
 Choix des 6 en 60 s, légendaires de l'add-on Complete Cobblemon Collection, grand livre (150 éléments, 500 Pokémon).
