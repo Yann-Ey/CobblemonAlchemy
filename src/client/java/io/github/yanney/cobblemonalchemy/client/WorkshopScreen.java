@@ -385,6 +385,7 @@ final class WorkshopScreen extends Screen {
         g.pose().popPose();
         if (held == null) tooltip(g, mouseX, mouseY);
         Banner.render(g, partialTick);
+        Scenes.render(g);
     }
 
     private boolean wasTried(WorkshopPayload.Entry a, WorkshopPayload.Entry b) {
@@ -610,7 +611,7 @@ final class WorkshopScreen extends Screen {
         }
     }
 
-    private static ItemStack icon(String id) {
+    static ItemStack icon(String id) {
         ResourceLocation rl = ResourceLocation.tryParse(id);
         return new ItemStack(rl == null ? Items.PAPER : BuiltInRegistries.ITEM.getOptional(rl).orElse(Items.PAPER));
     }

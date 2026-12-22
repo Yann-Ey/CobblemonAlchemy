@@ -15,12 +15,16 @@ final class GameHud {
 
     static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        // L'atelier dessine l'annonce lui-même, par-dessus la table.
-        if (!mc.options.hideGui && !(mc.screen instanceof WorkshopScreen)) Banner.render(g, delta.getGameTimeDeltaPartialTick(false));
+        // L'atelier dessine lui-même les annonces et les scènes, par-dessus la table.
+        if (!(mc.screen instanceof WorkshopScreen)) {
+            if (!mc.options.hideGui && !Scenes.playing()) Banner.render(g, delta.getGameTimeDeltaPartialTick(false));
+            Scenes.render(g);
+        }
         HudPayload hud = ClientGameState.hud;
         // En combat, Cobblemon affiche son journal au même endroit : on lui laisse la place.
         if (hud == null || !ClientGameState.hudVisible || mc.options.hideGui || mc.player == null
-                || CobblemonClient.INSTANCE.getBattle() != null) return;
+                || Scenes.playing() || CobblemonClient.INSTANCE.getBattle() != null) return;
+        Notices.render(g, mc.font);
         int right = g.guiWidth() - MARGIN, rows = Math.min(hud.rows().size(), MAX_ROWS);
         int y = g.guiHeight() - MARGIN - HEAD - (rows - 1) * LINE;
         String time = clock(hud.secondsLeft());

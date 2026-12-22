@@ -30,6 +30,10 @@ public final class GameStats {
         CREATED.merge(p.getUUID(), 1, Integer::sum);
     }
 
+    public static int created(ServerPlayer p) {
+        return CREATED.getOrDefault(p.getUUID(), 0);
+    }
+
     public static int teamSize(ServerPlayer p) {
         int n = 0;
         for (Pokemon ignored : Cobblemon.INSTANCE.getStorage().getParty(p)) n++;
@@ -51,7 +55,7 @@ public final class GameStats {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (p.isSpectator()) continue;
             server.getPlayerList().broadcastSystemMessage(Component.translatable("stats.cobblemonalchemy.line",
-                    p.getGameProfile().getName(), Workshop.found(p).size(), CREATED.getOrDefault(p.getUUID(), 0))
+                    p.getGameProfile().getName(), Workshop.found(p).size(), created(p))
                     .withStyle(ChatFormatting.YELLOW), false);
         }
     }

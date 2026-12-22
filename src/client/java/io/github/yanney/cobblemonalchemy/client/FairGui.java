@@ -133,11 +133,15 @@ final class FairGui {
         g.drawString(font, s, cx - font.width(s) / 2, y, color, false);
     }
 
-    /** Tête d'un joueur (8 pixels fois {@code scale}) cernée d'encre ; {@code x, y} est le coin du contour. */
-    static void face(GuiGraphics g, String name, int x, int y, int scale) {
+    static PlayerSkin skin(String name) {
         var connection = Minecraft.getInstance().getConnection();
         PlayerInfo info = connection == null ? null : connection.getPlayerInfo(name);
-        PlayerSkin skin = info != null ? info.getSkin() : DefaultPlayerSkin.get(new UUID(0, name.hashCode()));
+        return info != null ? info.getSkin() : DefaultPlayerSkin.get(new UUID(0, name.hashCode()));
+    }
+
+    /** Tête d'un joueur (8 pixels fois {@code scale}) cernée d'encre ; {@code x, y} est le coin du contour. */
+    static void face(GuiGraphics g, String name, int x, int y, int scale) {
+        PlayerSkin skin = skin(name);
         int size = 8 * scale;
         g.fill(x, y, x + size + 2, y + size + 2, INK);
         PlayerFaceRenderer.draw(g, skin, x + 1, y + 1, size);

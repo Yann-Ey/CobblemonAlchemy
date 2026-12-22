@@ -4,7 +4,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.yanney.cobblemonalchemy.network.CancelPayload;
 import io.github.yanney.cobblemonalchemy.network.HintPayload;
 import io.github.yanney.cobblemonalchemy.network.HudPayload;
+import io.github.yanney.cobblemonalchemy.network.NoticePayload;
 import io.github.yanney.cobblemonalchemy.network.OpenSetupPayload;
+import io.github.yanney.cobblemonalchemy.network.ScenePayload;
 import io.github.yanney.cobblemonalchemy.network.WorkshopActionPayload;
 import io.github.yanney.cobblemonalchemy.network.WorkshopPayload;
 import net.fabricmc.api.ClientModInitializer;
@@ -38,6 +40,10 @@ public class CobblemonAlchemyClient implements ClientModInitializer {
                 context.client().execute(() -> ClientGameState.onCancel(payload)));
         ClientPlayNetworking.registerGlobalReceiver(HintPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> ClientGameState.onHint(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(ScenePayload.TYPE, (payload, context) ->
+                context.client().execute(() -> Scenes.play(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(NoticePayload.TYPE, (payload, context) ->
+                context.client().execute(() -> Notices.add(payload)));
         KeyBindingHelper.registerKeyBinding(WORKSHOP_KEY);
         KeyBindingHelper.registerKeyBinding(SCAN_KEY);
         KeyBindingHelper.registerKeyBinding(HUD_KEY);

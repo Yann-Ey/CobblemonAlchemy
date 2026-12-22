@@ -60,5 +60,8 @@ final class ClientGameState {
         hud = null;
         hint = null;
         Banner.clear();
+        Scenes.clear();
+        Notices.clear();
+        PokeArt.clear();
     }
 }
