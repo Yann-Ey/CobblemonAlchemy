@@ -123,5 +123,12 @@
   "hint.cobblemonalchemy.chat": "Indice : %s a ce Pokémon. Fabrique le même pour l'annuler !",
   "hint.cobblemonalchemy.none": "Pas d'indice : aucun Pokémon adverse à annuler pour l'instant.",
   "scene.cobblemonalchemy.wins": "%s wins!",
-  "notice.cobblemonalchemy.next": "Next battle"
+  "notice.cobblemonalchemy.next": "Next battle",
+  "setup.cobblemonalchemy.opt.choice": "Pick 6",
+  "setup.cobblemonalchemy.opt.choice.desc": "Time to pick your six Pokémon before the final battle. At 0, the current party fights.",
+  "choice.cobblemonalchemy.title": "Your team",
+  "choice.cobblemonalchemy.ready": "Ready!",
+  "choice.cobblemonalchemy.waiting": "Waiting for the others…",
+  "choice.cobblemonalchemy.pick": "Pick 6 Pokémon. The first one leads.",
+  "choice.cobblemonalchemy.others": "The others are picking their team: %s s"
 }

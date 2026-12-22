@@ -2,6 +2,7 @@ package io.github.yanney.cobblemonalchemy.alchemy;
 
 import com.google.gson.Gson;
 import com.google.gson.annotations.SerializedName;
+import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -15,6 +16,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Le livre de recettes, lu dans data/cobblemonalchemy/recipes.json. Logique pure (aucune classe Minecraft),
@@ -36,6 +38,8 @@ public final class RecipeBook {
         /** Identifiants de blocs ou d'objets, ou étiquettes de blocs (« #minecraft:logs »). */
         public List<String> scan = List.of();
         public String pokemon;
+        /** Mod qui fournit ce Pokémon ; sans lui, l'élément et ses recettes n'existent pas. */
+        public String addon;
     }
 
     private static final class Data {
@@ -49,7 +53,7 @@ public final class RecipeBook {
     private final Map<String, String> transforms = new LinkedHashMap<>();
     private static RecipeBook instance;
 
-    private RecipeBook(Data data) {
+    private RecipeBook(Data data, Predicate<String> modLoaded) {
         elements = new LinkedHashMap<>(data.elements);
         for (String line : data.recipes) {
             String[] parts = parse(line);
@@ -60,6 +64,9 @@ public final class RecipeBook {
                 throw new IllegalArgumentException("Recette en double : " + line);
             }
         }
+        elements.values().removeIf(e -> e.addon != null && !modLoaded.test(e.addon));
+        recipes.entrySet().removeIf(r -> !elements.containsKey(r.getValue())
+                || !elements.keySet().containsAll(List.of(r.getKey().split("\\+"))));
         for (String line : data.transforms) {
             String[] parts = parse(line);
             requireElement(parts[1], line);
@@ -81,15 +88,20 @@ public final class RecipeBook {
 
     public static synchronized RecipeBook get() {
         if (instance == null) {
-            try (InputStream in = RecipeBook.class.getResourceAsStream(FILE)) {
-                if (in == null) throw new IOException("introuvable : " + FILE);
-                Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8);
-                instance = new RecipeBook(new Gson().fromJson(reader, Data.class));
-            } catch (IOException e) {
-                throw new IllegalStateException("Livre de recettes illisible", e);
-            }
+            instance = read(FabricLoader.getInstance()::isModLoaded);
         }
         return instance;
+    }
+
+    /** Lit le livre pour ces mods installés. */
+    public static RecipeBook read(Predicate<String> modLoaded) {
+        try (InputStream in = RecipeBook.class.getResourceAsStream(FILE)) {
+            if (in == null) throw new IOException("introuvable : " + FILE);
+            Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8);
+            return new RecipeBook(new Gson().fromJson(reader, Data.class), modLoaded);
+        } catch (IOException e) {
+            throw new IllegalStateException("Livre de recettes illisible", e);
+        }
     }
 
     /** Clé d'une paire, identique dans les deux sens (eau+feu = feu+eau). */

@@ -1,6 +1,7 @@
 # Décisions
 
 ## Choisies par Yann
+- 22/12/2026 (bilan des mods) : ajouter les légendaires manquants et le choix des six avant le combat final.
 - 22/12/2026 : on combine des **éléments** (façon Infinite Craft), pas deux blocs.
 - 22/12/2026 : l'atelier est une table d'alchimiste en textures 16x16, avec des clins d'œil Pokémon (dessinée par `tools/art/workshop_table.py`).
 - 22/12/2026 : affichage en jeu sans panneau ni barre en haut : l'heure, puis la tête de chaque joueur et ses éléments. Une touche (H) le cache.
@@ -27,6 +28,11 @@
 - La touche de combat de Cobblemon (R) est libérée toute seule au lancement : les raccourcis d'autres mods (Iris, JEI…) restés par défaut dessus sont retirés.
 - Partie gardée dans `<monde>/cobblemonalchemy/partie.json` (toutes les 10 s). Au retour, elle attend en pause que tout le monde soit là ; `/alchemy resume` repart sans attendre. `/alchemy stop` l'efface.
 - Le stade est lu en arrière-plan avec `ArenaFile`, sans tout garder en objets : `NbtIo.readCompressed` faisait planter le jeu à 2,5 Go de mémoire.
+- Légendaires absents de Cobblemon : fournis par le mod facultatif Complete Cobblemon Collection (`modccc` 1.8.4). Sans lui, leurs éléments (`"addon"` dans le livre) et leurs recettes n'existent pas ; le reste marche. Chacun demande au moins un élément scanné (améthyste, obsidienne, or, diamant, os ou redstone).
+- `modccc` 1.8.4 cherche les textures d'Arceus dans un dossier qui n'existe pas (Pokémon rose et noir). Notre petit pack intégré `ccc_textures` corrige les chemins, sans copier ses images.
+- `modccc` cite aussi des animations absentes : Arceus fermait le jeu à son premier clignement d'yeux, et 40 autres modèles ont le même défaut. `MissingAnimationMixin` (client) joue l'animation du même nom si elle existe ailleurs, sinon rien.
+- Un légendaire apparaît à 8 blocs au lieu de 3 : vu en jeu, Groudon recouvrait le joueur.
+- Choix des six (`game/TeamChoice`) : après la téléportation, 60 s (réglable, 0 = coupé) pour qui a plus de six Pokémon, équipe et PC de la partie. L'ordre des clics est l'ordre d'entrée au combat. Tout le monde prêt : le combat part tout de suite. Temps écoulé : l'équipe est complétée d'office.
 
 ## Pas encore fait
-Choix des 6 en 60 s, légendaires de l'add-on Complete Cobblemon Collection, grand livre (150 éléments, 500 Pokémon).
+Grand livre (150 éléments, 500 Pokémon).

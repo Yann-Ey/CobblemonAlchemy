@@ -57,7 +57,7 @@ final class WorkshopScreen extends Screen {
     /** Le dernier indice reste épinglé en haut à droite de la table. */
     private static final int HINT_X = 206, HINT_Y = 20, HINT_SIZE = 28;
     private static final String PADLOCK = "cadenas";
-    private static final int[] RARITY_COLORS = {0xFF7FD88C, 0xFF6FB0FF, 0xFFD58BFF};
+    static final int[] RARITY_COLORS = {0xFF7FD88C, 0xFF6FB0FF, 0xFFD58BFF};
     private static final int CREAM = 0xFFF4E2BE, FADED = 0xFFB79A72, BRASS = 0xFFFFD27A, RED = 0xFFFF8A70;
     private static final Workshop.Kind[] KINDS = Workshop.Kind.values();
 

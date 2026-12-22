@@ -460,6 +460,207 @@
     "minecraft:chest"
    ],
    "pokemon": "meowth"
+  },
+  "continent": {
+   "name": "Continent",
+   "icon": "minecraft:terracotta",
+   "pokemon": "groudon",
+   "addon": "modccc"
+  },
+  "ocean": {
+   "name": "Océan",
+   "icon": "minecraft:conduit",
+   "pokemon": "kyogre",
+   "addon": "modccc"
+  },
+  "temps": {
+   "name": "Temps",
+   "icon": "minecraft:clock",
+   "pokemon": "dialga",
+   "addon": "modccc"
+  },
+  "dimension": {
+   "name": "Dimension",
+   "icon": "minecraft:ender_pearl",
+   "pokemon": "palkia",
+   "addon": "modccc"
+  },
+  "distorsion": {
+   "name": "Distorsion",
+   "icon": "minecraft:crying_obsidian",
+   "pokemon": "giratina",
+   "addon": "modccc"
+  },
+  "univers": {
+   "name": "Univers",
+   "icon": "minecraft:beacon",
+   "pokemon": "arceus",
+   "addon": "modccc"
+  },
+  "cauchemar": {
+   "name": "Cauchemar",
+   "icon": "minecraft:wither_rose",
+   "pokemon": "darkrai",
+   "addon": "modccc"
+  },
+  "reve": {
+   "name": "Rêve",
+   "icon": "minecraft:pink_bed",
+   "pokemon": "cresselia",
+   "addon": "modccc"
+  },
+  "meteorite": {
+   "name": "Météorite",
+   "icon": "minecraft:netherite_scrap",
+   "pokemon": "deoxys",
+   "addon": "modccc"
+  },
+  "voeu": {
+   "name": "Vœu",
+   "icon": "minecraft:name_tag",
+   "pokemon": "jirachi",
+   "addon": "modccc"
+  },
+  "sanctuaire": {
+   "name": "Sanctuaire",
+   "icon": "minecraft:mossy_cobblestone",
+   "pokemon": "celebi",
+   "addon": "modccc"
+  },
+  "aurore": {
+   "name": "Aurore",
+   "icon": "minecraft:cyan_dye",
+   "pokemon": "suicune",
+   "addon": "modccc"
+  },
+  "eclair": {
+   "name": "Éclair",
+   "icon": "minecraft:yellow_dye",
+   "pokemon": "raikou",
+   "addon": "modccc"
+  },
+  "brasier": {
+   "name": "Brasier",
+   "icon": "minecraft:campfire",
+   "pokemon": "entei",
+   "addon": "modccc"
+  },
+  "lame": {
+   "name": "Lame royale",
+   "icon": "minecraft:golden_sword",
+   "pokemon": "zacian",
+   "addon": "modccc"
+  },
+  "bouclier": {
+   "name": "Bouclier",
+   "icon": "minecraft:shield",
+   "pokemon": "zamazenta",
+   "addon": "modccc"
+  },
+  "verite": {
+   "name": "Vérité",
+   "icon": "minecraft:white_candle",
+   "pokemon": "reshiram",
+   "addon": "modccc"
+  },
+  "ideal": {
+   "name": "Idéal",
+   "icon": "minecraft:black_candle",
+   "pokemon": "zekrom",
+   "addon": "modccc"
+  },
+  "zero": {
+   "name": "Zéro absolu",
+   "icon": "minecraft:packed_ice",
+   "pokemon": "kyurem",
+   "addon": "modccc"
+  },
+  "destruction": {
+   "name": "Destruction",
+   "icon": "minecraft:wither_skeleton_skull",
+   "pokemon": "yveltal",
+   "addon": "modccc"
+  },
+  "joyau": {
+   "name": "Joyau",
+   "icon": "minecraft:emerald",
+   "pokemon": "diancie",
+   "addon": "modccc"
+  },
+  "nebuleuse": {
+   "name": "Nébuleuse",
+   "icon": "minecraft:purple_dye",
+   "pokemon": "cosmog",
+   "addon": "modccc"
+  },
+  "jardin": {
+   "name": "Jardin",
+   "icon": "minecraft:peony",
+   "pokemon": "shaymin",
+   "addon": "modccc"
+  },
+  "victoire": {
+   "name": "Victoire",
+   "icon": "minecraft:golden_apple",
+   "pokemon": "victini",
+   "addon": "modccc"
+  },
+  "perle": {
+   "name": "Perle",
+   "icon": "minecraft:nautilus_shell",
+   "pokemon": "manaphy",
+   "addon": "modccc"
+  },
+  "magma": {
+   "name": "Magma",
+   "icon": "minecraft:magma_cream",
+   "pokemon": "heatran",
+   "addon": "modccc"
+  },
+  "anneau": {
+   "name": "Anneau",
+   "icon": "minecraft:bell",
+   "pokemon": "hoopa",
+   "addon": "modccc"
+  },
+  "passe": {
+   "name": "Passé",
+   "icon": "minecraft:sniffer_egg",
+   "pokemon": "koraidon",
+   "addon": "modccc"
+  },
+  "futur": {
+   "name": "Futur",
+   "icon": "minecraft:comparator",
+   "pokemon": "miraidon",
+   "addon": "modccc"
+  },
+  "prisme": {
+   "name": "Prisme",
+   "icon": "minecraft:prismarine_crystals",
+   "pokemon": "necrozma",
+   "addon": "modccc"
+  },
+  "automate": {
+   "name": "Automate",
+   "icon": "minecraft:observer",
+   "pokemon": "magearna",
+   "addon": "modccc"
+  },
+  "arbre_de_vie": {
+   "name": "Arbre de vie",
+   "icon": "minecraft:flowering_azalea",
+   "pokemon": "xerneas"
+  },
+  "virus": {
+   "name": "Virus",
+   "icon": "minecraft:spider_eye",
+   "pokemon": "eternatus"
+  },
+  "colosse": {
+   "name": "Colosse",
+   "icon": "minecraft:chiseled_stone_bricks",
+   "pokemon": "regigigas"
   }
  },
  "recipes": [
@@ -680,7 +881,60 @@
   "souris+plante=foret",
   "souris+nuit=fantome",
   "fossile+foudre=vie",
-  "fossile+vie=dragon"
+  "fossile+vie=dragon",
+  "terre+obsidienne=continent",
+  "montagne+obsidienne=continent",
+  "mer+diamant=ocean",
+  "or+redstone=temps",
+  "or+machine=temps",
+  "espace+diamant=dimension",
+  "espace+amethyste=dimension",
+  "espace+obsidienne=distorsion",
+  "dimension+fantome=distorsion",
+  "temps+dimension=univers",
+  "nuit+obsidienne=cauchemar",
+  "fantome+obsidienne=cauchemar",
+  "lune+amethyste=reve",
+  "fee+amethyste=reve",
+  "etoile+obsidienne=meteorite",
+  "etoile+or=voeu",
+  "foret+temps=sanctuaire",
+  "foret+or=sanctuaire",
+  "ciel+diamant=aurore",
+  "pluie+diamant=aurore",
+  "foudre+diamant=eclair",
+  "orage+diamant=eclair",
+  "feu+diamant=brasier",
+  "lave+diamant=brasier",
+  "epee+diamant=lame",
+  "metal+diamant=bouclier",
+  "metal+obsidienne=bouclier",
+  "dragon+or=verite",
+  "dragon+obsidienne=ideal",
+  "glacier+dragon=zero",
+  "os+obsidienne=destruction",
+  "diamant+amethyste=joyau",
+  "fee+diamant=joyau",
+  "etoile+amethyste=nebuleuse",
+  "fleur+or=jardin",
+  "fleur+diamant=jardin",
+  "epee+or=victoire",
+  "soleil+or=victoire",
+  "poisson+diamant=perle",
+  "mer+amethyste=perle",
+  "lave+obsidienne=magma",
+  "lave+or=magma",
+  "fantome+or=anneau",
+  "esprit+or=anneau",
+  "fossile+temps=passe",
+  "machine+temps=futur",
+  "soleil+amethyste=prisme",
+  "machine+diamant=automate",
+  "metal+or=automate",
+  "foret+diamant=arbre_de_vie",
+  "vie+diamant=arbre_de_vie",
+  "poison+amethyste=virus",
+  "montagne+diamant=colosse"
  ],
  "transforms": [
   "eevee+eau=vaporeon",
@@ -706,6 +960,8 @@
   "honedge+esprit=aegislash",
   "geodude+metal=golem",
   "vulpix+soleil=ninetales",
-  "gimmighoul+tresor=gholdengo"
+  "gimmighoul+tresor=gholdengo",
+  "cosmog+soleil=solgaleo",
+  "cosmog+lune=lunala"
  ]
 }

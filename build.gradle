@@ -30,6 +30,7 @@ sourceSets {
 
 loom {
     splitEnvironmentSourceSets()
+    createRemapConfigurations(sourceSets.gametest)
 
     mods {
         "cobblemonalchemy" {
@@ -66,6 +67,8 @@ dependencies {
     modImplementation "maven.modrinth:cobblemon:${project.cobblemon_version}"
     // Mega Showdown : facultatif (méga-évolutions), fourni par le modpack.
     modCompileOnly "maven.modrinth:cobblemon-mega-showdown:${project.mega_showdown_version}"
+    // Complete Cobblemon Collection : légendaires absents de Cobblemon (facultatif), pour les tests en jeu seulement.
+    modGametestRuntimeOnly "maven.modrinth:qoL4kNxC:${project.ccc_version}"
     // Cobblemon 1.8 embarque GraalVM (combats Showdown) dans ses jars imbriqués, que le mode dev ne charge pas :
     // on les ajoute au lancement en dev seulement (rien de plus dans notre jar).
     localRuntime "org.graalvm.sdk:graal-sdk:22.3.0"

@@ -1,0 +1,23 @@
+{
+  "species": "cobblemon:arceus",
+  "order": 20,
+  "variations": [
+    {
+      "aspects": [],
+      "texture": "cobblemon:textures/pokemon/0493_arceus/arceus.png",
+      "layers": [
+        {
+          "name": "emissive",
+          "texture": "cobblemon:textures/pokemon/0493_arceus/arceus_emmisive.png"
+        }
+      ]
+    },
+    {
+      "aspects": [
+        "shiny"
+      ],
+      "texture": "cobblemon:textures/pokemon/0493_arceus/arceus_shiny.png",
+      "layers": []
+    }
+  ]
+}

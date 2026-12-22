@@ -7,8 +7,6 @@ import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
 import com.cobblemon.mod.common.api.events.battles.BattleVictoryEvent;
 import com.cobblemon.mod.common.battles.BattleRegistry;
-import com.cobblemon.mod.common.battles.ShowdownActionRequest;
-import com.cobblemon.mod.common.battles.ai.RandomBattleAI;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import io.github.yanney.cobblemonalchemy.alchemy.CreatedPokemon;
 import io.github.yanney.cobblemonalchemy.alchemy.RecipeBook;
@@ -17,23 +15,29 @@ import io.github.yanney.cobblemonalchemy.config.AlchemyConfig;
 import io.github.yanney.cobblemonalchemy.game.Cancellation;
 import io.github.yanney.cobblemonalchemy.game.GameManager;
 import io.github.yanney.cobblemonalchemy.game.GameStats;
+import io.github.yanney.cobblemonalchemy.game.TeamChoice;
+import io.github.yanney.cobblemonalchemy.network.ChoiceActionPayload;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 
-/** Une partie entière d'une minute avec deux joueurs simulés : départ, chrono, téléportation, niveau commun, combat final. */
+/** Une partie entière d'une minute avec deux joueurs simulés : départ, chrono, téléportation, niveau commun, choix des six, combat final. */
 public class FullGameTest implements FabricGameTest {
     private static final String[][] TEAMS = {{"magmar", "squirtle"}, {"bulbasaur", "abra"}};
+    /** Obtenus pendant la partie : sept Pokémon chacun, donc un au PC et un choix à faire avant le combat. */
+    private static final String[][] MADE = {{"eevee", "snover", "shinx", "dialga", "groudon"}, {"lotad", "wingull", "aron", "palkia", "kyogre"}};
     private static final List<BattleVictoryEvent> VICTORIES = new ArrayList<>();
 
     /** Le monde se ferme en pleine partie : au retour, tout est retrouvé, et le chrono attend les absents. */
@@ -43,7 +47,7 @@ public class FullGameTest implements FabricGameTest {
         ServerPlayer a = TestPlayers.join(helper, "Hote", 0), b = TestPlayers.join(helper, "Ami", 1);
         GameManager.start(server, 60);
         helper.runAfterDelay(60, () -> {
-            helper.assertTrue(Workshop.discover(a, "essai"), "nouvel élément");
+            helper.assertTrue(Workshop.discover(a, "lave"), "nouvel élément");
             Pokemon fetiche = CreatedPokemon.species("magikarp").create(10);
             Cobblemon.INSTANCE.getStorage().getParty(a).add(fetiche);
             helper.assertTrue(Cancellation.lock(a, fetiche), "cadenas posé");
@@ -54,7 +58,7 @@ public class FullGameTest implements FabricGameTest {
             server.getPlayerList().remove(b);
             GameManager.restore(server);
             helper.assertTrue(GameManager.isRunning() && GameManager.secondsLeft() == left, "chrono retrouvé : " + GameManager.secondsLeft());
-            helper.assertFalse(Workshop.discover(a, "essai"), "élément retrouvé");
+            helper.assertFalse(Workshop.discover(a, "lave"), "élément retrouvé");
             helper.assertTrue(fetiche.getUuid().equals(Cancellation.locked(a)) && GameStats.created(a) == 1, "cadenas et compteur retrouvés");
             helper.assertTrue(Cancellation.madeDuringGame(a).contains(fetiche), "ce Pokémon compte toujours pour la partie");
             helper.runAfterDelay(60, () -> {
@@ -80,11 +84,15 @@ public class FullGameTest implements FabricGameTest {
         AlchemyConfig.GameSettings cfg = AlchemyConfig.get().game;
         for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
         Vec3 arena = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 1, 4)));
+        // Sans vrai client, les chunks voisins ne tournent pas, et un Pokémon envoyé dedans bloque le combat.
+        ChunkPos center = new ChunkPos(BlockPos.containing(arena));
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) helper.getLevel().setChunkForced(center.x + x, center.z + z, true);
         cfg.arenaSet = true;
         cfg.arenaX = arena.x;
         cfg.arenaY = arena.y;
         cfg.arenaZ = arena.z;
         cfg.minMinutes = 1;
+        cfg.choiceSeconds = 10;
         List<ServerPlayer> players = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
             ServerPlayer p = TestPlayers.join(helper, "Joueur" + (i + 1), i);
@@ -100,12 +108,28 @@ public class FullGameTest implements FabricGameTest {
             helper.assertTrue(Workshop.found(p).equals(RecipeBook.get().startingElements()), "une partie repart des cinq éléments");
             helper.assertTrue(p.experienceLevel == cfg.startLevels, "niveaux de départ");
         }
+        List<List<Pokemon>> made = new ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            List<Pokemon> list = new ArrayList<>();
+            for (String s : MADE[i]) {
+                Pokemon pokemon = CreatedPokemon.species(s).create(10);
+                Cobblemon.INSTANCE.getStorage().getParty(players.get(i)).add(pokemon);
+                list.add(pokemon);
+            }
+            made.add(list);
+            helper.assertTrue(teamOf(players.get(i)).size() == 6, "équipe pleine, le septième au PC");
+        }
+        // Le premier joueur met Groudon (au PC) en tête et laisse Magmar ; le second ne répond pas.
+        List<Pokemon> chosen = new ArrayList<>(made.get(0).reversed());
+        chosen.add(teamOf(players.get(0)).get(1));
+        List<UUID> team = chosen.stream().map(Pokemon::getUuid).toList();
         helper.onEachTick(() -> {
+            TeamChoice.receive(players.get(0), new ChoiceActionPayload(team, true));
             for (ServerPlayer p : players) {
                 // Un vrai client confirme ses téléportations : sans ça, les chunks autour du joueur ne tournent pas.
                 p.serverLevel().getChunkSource().move(p);
-                playRandomly(p);
             }
+            giveUp(players.get(1));
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(VICTORIES.size() == 1, "combats gagnés : " + VICTORIES.size());
@@ -116,6 +140,14 @@ public class FullGameTest implements FabricGameTest {
                     helper.assertTrue(pk.getLevel() == cfg.arenaLevel, "niveau d'arène : " + pk.getLevel());
                 }
             }
+            helper.assertTrue(teamOf(players.get(0)).equals(chosen), "équipe choisie, dans l'ordre : " + names(teamOf(players.get(0))));
+            helper.assertTrue(teamOf(players.get(1)).size() == 6, "sans réponse, l'équipe du moment se bat");
+            for (int i = 0; i < 2; i++) {
+                int stored = 0;
+                for (Pokemon ignored : Cobblemon.INSTANCE.getStorage().getPC(players.get(i))) stored++;
+                helper.assertTrue(stored == 1, "le septième est rangé au PC : " + stored);
+            }
+            cfg.choiceSeconds = 60;
             for (ServerPlayer p : players) TestPlayers.leave(p);
             TestPlayers.leave(camera);
             cfg.minMinutes = 10;
@@ -123,16 +155,21 @@ public class FullGameTest implements FabricGameTest {
         });
     }
 
-    /** Joue un coup au hasard dès que Cobblemon attend le choix de ce joueur. */
-    private static void playRandomly(ServerPlayer player) {
+    private static List<Pokemon> teamOf(ServerPlayer player) {
+        List<Pokemon> team = new ArrayList<>();
+        for (Pokemon p : Cobblemon.INSTANCE.getStorage().getParty(player)) team.add(p);
+        return team;
+    }
+
+    private static List<String> names(List<Pokemon> team) {
+        return team.stream().map(p -> p.getSpecies().getName()).toList();
+    }
+
+    /** Au premier tour, ce joueur abandonne : à douze Pokémon, un combat entier au hasard dure trop longtemps. */
+    private static void giveUp(ServerPlayer player) {
         PokemonBattle battle = BattleRegistry.INSTANCE.getBattleByParticipatingPlayer(player);
-        if (battle == null || battle.getEnded()) return;
+        if (battle == null || battle.getEnded() || battle.getTurn() < 1) return;
         BattleActor actor = battle.getActor(player);
-        if (actor == null || !actor.getMustChoose()) return;
-        ShowdownActionRequest request = actor.getRequest();
-        if (request == null || request.getWait()) return;
-        RandomBattleAI ai = new RandomBattleAI();
-        actor.setActionResponses(request.iterate(actor.getActivePokemon(),
-                (active, moves, force) -> ai.choose(active, battle, actor.getSide(), moves, force)));
+        if (actor != null && actor.getMustChoose()) battle.writeShowdownAction(">forcelose " + actor.getShowdownId());
     }
 }

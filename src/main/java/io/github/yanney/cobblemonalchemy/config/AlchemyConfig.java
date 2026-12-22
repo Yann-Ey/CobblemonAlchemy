@@ -49,6 +49,8 @@ public class AlchemyConfig {
         public int arenaLevel = 50;
         public boolean healInArena = true;
         public int arenaCountdownSeconds = 10;
+        /** Temps pour choisir ses six Pokémon avant le combat final ; 0 : l'équipe du moment se bat. */
+        public int choiceSeconds = 60;
         public boolean useArenaStructure = true;
         /** Nom du fichier .nbt (sans extension) dans config/cobblemonalchemy/arenas/ (ou celui du mod gambling). */
         public String arenaStructure = "arena";
@@ -90,6 +92,7 @@ public class AlchemyConfig {
         game.maxMinutes = Math.max(game.minMinutes, game.maxMinutes);
         game.defaultMinutes = Math.max(game.minMinutes, Math.min(game.maxMinutes, game.defaultMinutes));
         game.arenaLevel = clamp(game.arenaLevel, 1, 100);
+        game.choiceSeconds = clamp(game.choiceSeconds, 0, 300);
         game.hintMinutes = clamp(game.hintMinutes, 0, 60);
         game.startLevels = clamp(game.startLevels, 0, 100);
         workshop.minLevel = clamp(workshop.minLevel, 1, 100);

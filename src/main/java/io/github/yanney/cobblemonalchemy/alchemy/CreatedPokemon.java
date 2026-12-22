@@ -44,8 +44,8 @@ public final class CreatedPokemon {
     public static final int COMMON = 0, RARE = 1, LEGENDARY = 2;
     private static final Set<String> LEGENDARY_LABELS = Set.of("legendary", "mythical", "ultra_beast", "paradox");
     private static final String OWNER = "cobblemonalchemy_owner", UNTIL = "cobblemonalchemy_until";
-    /** Distance d'apparition devant le joueur. */
-    private static final double DISTANCE = 3;
+    /** Distance d'apparition devant le joueur ; un légendaire est souvent géant, à 3 blocs on était dedans. */
+    private static final double DISTANCE = 3, LEGENDARY_DISTANCE = 8;
     /** Secousses d'une capture réussie dans Cobblemon. */
     private static final int FULL_SHAKES = 4;
 
@@ -90,7 +90,7 @@ public final class CreatedPokemon {
         CompoundTag data = pokemon.getPersistentData();
         data.putUUID(OWNER, player.getUUID());
         data.putLong(UNTIL, level.getServer().overworld().getGameTime() + w.claimSeconds * 20L);
-        Vec3 at = inFront(player);
+        Vec3 at = inFront(player, rarity(species) == LEGENDARY ? LEGENDARY_DISTANCE : DISTANCE);
         PokemonEntity entity = new PokemonEntity(level, pokemon, CobblemonEntities.POKEMON);
         Vec3 back = player.position().subtract(at);
         entity.moveTo(at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(-back.x, back.z)), 0f);
@@ -111,13 +111,13 @@ public final class CreatedPokemon {
                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
 
-    /** Trois blocs devant à l'horizontale, ou juste avant le mur s'il y en a un. */
-    private static Vec3 inFront(ServerPlayer player) {
+    /** À cette distance devant, à l'horizontale, ou juste avant le mur s'il y en a un. */
+    private static Vec3 inFront(ServerPlayer player, double distance) {
         Vec3 eye = player.getEyePosition();
         Vec3 dir = Vec3.directionFromRotation(0, player.getYRot());
-        var hit = player.level().clip(new ClipContext(eye, eye.add(dir.scale(DISTANCE)), ClipContext.Block.COLLIDER,
+        var hit = player.level().clip(new ClipContext(eye, eye.add(dir.scale(distance)), ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE, player));
-        double reach = hit.getType() == HitResult.Type.MISS ? DISTANCE : Math.max(0, hit.getLocation().distanceTo(eye) - 0.6);
+        double reach = hit.getType() == HitResult.Type.MISS ? distance : Math.max(0, hit.getLocation().distanceTo(eye) - 0.6);
         return player.position().add(dir.scale(reach));
     }
 
