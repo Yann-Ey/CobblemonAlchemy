@@ -43,7 +43,7 @@
   "game.cobblemonalchemy.start.keys": "%s : atelier, %s : scanner un bloc, %s : cacher l'affichage",
   "game.cobblemonalchemy.arena.title": "ARÈNE !",
   "game.cobblemonalchemy.arena.subtitle": "Tous les Pokémon passent niveau %s",
-  "game.cobblemonalchemy.arena.not_set": "Aucune arène définie (/alchemy setarena) : les joueurs restent sur place.",
+  "game.cobblemonalchemy.arena.not_set": "Pas de stade : le combat final se fait au point d'apparition.",
   "game.cobblemonalchemy.arena.saved": "Arène définie en %s",
   "game.cobblemonalchemy.arena.countdown": "Téléportation dans l'arène dans %s…",
   "game.cobblemonalchemy.arena.structure_saved": "Arène copiée (%s blocs) dans %s : elle sera recollée en 0,0 à la fin de chaque partie.",
@@ -57,7 +57,7 @@
   "game.cobblemonalchemy.battle.champion": "CHAMPION !",
   "game.cobblemonalchemy.battle.error": "Impossible de lancer le combat entre %s et %s (équipe vide ou déjà en combat). Défiez-vous avec la touche de défi Cobblemon.",
   "stats.cobblemonalchemy.title": "— Bilan de la partie —",
-  "stats.cobblemonalchemy.line": "%s : %s éléments découverts, %s Pokémon fabriqués",
+  "stats.cobblemonalchemy.line": "%s : %s éléments et %s Pokémon",
   "capture.cobblemonalchemy.legendary": "⚡ %s a capturé un légendaire : %s !",
   "capture.cobblemonalchemy.shiny": "★ %s a capturé un shiny : %s !",
   "setup.cobblemonalchemy.cat.workshop": "Atelier",
@@ -111,5 +111,12 @@
   "workshop.cobblemonalchemy.burned": "Ce Pokémon est annulé pour toute la partie.",
   "workshop.cobblemonalchemy.padlock": "Cadenas",
   "workshop.cobblemonalchemy.padlock.desc": "Fais-le glisser sur un Pokémon de ton équipe pour le protéger de l'annulation. Un seul, et c'est définitif.",
-  "workshop.cobblemonalchemy.padlock.on": "Protégé par ton cadenas"
+  "workshop.cobblemonalchemy.padlock.on": "Protégé par ton cadenas",
+  "setup.cobblemonalchemy.opt.hints": "Indices",
+  "setup.cobblemonalchemy.opt.hints.desc": "Temps entre deux silhouettes d'un Pokémon adverse. À 0, il n'y a pas d'indice.",
+  "hint.cobblemonalchemy.title": "Qui est ce Pokémon ?",
+  "hint.cobblemonalchemy.owner": "Il est à %s",
+  "hint.cobblemonalchemy.desc": "Fabrique le même pour l'annuler.",
+  "hint.cobblemonalchemy.chat": "Indice : %s a ce Pokémon. Fabrique le même pour l'annuler !",
+  "hint.cobblemonalchemy.none": "Pas d'indice : aucun Pokémon adverse à annuler pour l'instant."
 }

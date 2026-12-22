@@ -38,6 +38,7 @@ public final class GameSetup {
         o.add(new SetupOption("end_stats", "game", "minecraft:writable_book", BOOL, b(g.endOfGameStats), 0, 1, 1));
         o.add(new SetupOption("cancel", "game", "minecraft:barrier", BOOL, b(g.cancelDuplicates), 0, 1, 1));
         o.add(new SetupOption("padlock", "game", "minecraft:tripwire_hook", BOOL, b(g.padlock), 0, 1, 1));
+        o.add(new SetupOption("hints", "game", "minecraft:spyglass", MINUTES, g.hintMinutes, 0, 60, 5));
         // Atelier
         o.add(new SetupOption("cost_common", "workshop", "cobblemon:poke_ball", NUMBER, w.costCommon, 0, 100, 1));
         o.add(new SetupOption("cost_rare", "workshop", "cobblemon:great_ball", NUMBER, w.costRare, 0, 100, 1));
@@ -73,6 +74,7 @@ public final class GameSetup {
             case "end_stats" -> g.endOfGameStats = on;
             case "cancel" -> g.cancelDuplicates = on;
             case "padlock" -> g.padlock = on;
+            case "hints" -> g.hintMinutes = v;
             case "start_levels" -> g.startLevels = v;
             case "cost_common" -> w.costCommon = v;
             case "cost_rare" -> w.costRare = v;

@@ -16,7 +16,7 @@ final class GameHud {
     static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         // L'atelier dessine l'annonce lui-même, par-dessus la table.
-        if (!mc.options.hideGui && !(mc.screen instanceof WorkshopScreen)) CancelBanner.render(g, delta.getGameTimeDeltaPartialTick(false));
+        if (!mc.options.hideGui && !(mc.screen instanceof WorkshopScreen)) Banner.render(g, delta.getGameTimeDeltaPartialTick(false));
         HudPayload hud = ClientGameState.hud;
         // En combat, Cobblemon affiche son journal au même endroit : on lui laisse la place.
         if (hud == null || !ClientGameState.hudVisible || mc.options.hideGui || mc.player == null

@@ -42,6 +42,8 @@ public class AlchemyConfig {
         public boolean cancelDuplicates = true;
         /** Chaque joueur peut protéger un seul Pokémon de l'annulation. */
         public boolean padlock = true;
+        /** Minutes entre deux indices sur l'équipe adverse ; 0 : aucun. */
+        public int hintMinutes = 10;
 
         // Arène (reprise du mod gambling : même stade, recollé dans le ciel au-dessus de 0,0)
         public int arenaLevel = 50;
@@ -88,6 +90,7 @@ public class AlchemyConfig {
         game.maxMinutes = Math.max(game.minMinutes, game.maxMinutes);
         game.defaultMinutes = Math.max(game.minMinutes, Math.min(game.maxMinutes, game.defaultMinutes));
         game.arenaLevel = clamp(game.arenaLevel, 1, 100);
+        game.hintMinutes = clamp(game.hintMinutes, 0, 60);
         game.startLevels = clamp(game.startLevels, 0, 100);
         workshop.minLevel = clamp(workshop.minLevel, 1, 100);
         workshop.maxLevel = clamp(workshop.maxLevel, workshop.minLevel, 100);

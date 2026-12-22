@@ -4,6 +4,7 @@ import com.cobblemon.mod.common.client.gui.summary.widgets.ModelWidget;
 import io.github.yanney.cobblemonalchemy.CobblemonAlchemy;
 import io.github.yanney.cobblemonalchemy.alchemy.RecipeBook;
 import io.github.yanney.cobblemonalchemy.alchemy.Workshop;
+import io.github.yanney.cobblemonalchemy.network.HintPayload;
 import io.github.yanney.cobblemonalchemy.network.WorkshopActionPayload;
 import io.github.yanney.cobblemonalchemy.network.WorkshopPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -53,6 +54,8 @@ final class WorkshopScreen extends Screen {
     private static final int SHADOW_DEPTH = 100, SMALL_SHADOW_DEPTH = 20;
     /** Le cadenas attend à gauche de l'équipe ; on le fait glisser sur le Pokémon à protéger. */
     private static final int LOCK_X = 54, LOCK_Y = 201;
+    /** Le dernier indice reste épinglé en haut à droite de la table. */
+    private static final int HINT_X = 206, HINT_Y = 20, HINT_SIZE = 28;
     private static final String PADLOCK = "cadenas";
     private static final int[] RARITY_COLORS = {0xFF7FD88C, 0xFF6FB0FF, 0xFFD58BFF};
     private static final int CREAM = 0xFFF4E2BE, FADED = 0xFFB79A72, BRASS = 0xFFFFD27A, RED = 0xFFFF8A70;
@@ -110,6 +113,8 @@ final class WorkshopScreen extends Screen {
     private String searchText = "";
     private int left, top;
     private ModelWidget resultModel;
+    private HintPayload hint;
+    private ModelWidget hintModel;
     private final Map<String, ModelWidget> teamModels = new HashMap<>();
 
     WorkshopScreen(WorkshopPayload data) {
@@ -353,6 +358,7 @@ final class WorkshopScreen extends Screen {
         g.pose().translate(left, top, 0);
 
         badges(g);
+        hint(g, partialTick);
         drawer(g, mx, my);
         circle(g, partialTick);
         for (Token t : TABLE) if (t != heldToken) token(g, t, partialTick);
@@ -378,7 +384,7 @@ final class WorkshopScreen extends Screen {
         }
         g.pose().popPose();
         if (held == null) tooltip(g, mouseX, mouseY);
-        CancelBanner.render(g, partialTick);
+        Banner.render(g, partialTick);
     }
 
     private boolean wasTried(WorkshopPayload.Entry a, WorkshopPayload.Entry b) {
@@ -499,6 +505,24 @@ final class WorkshopScreen extends Screen {
         }
     }
 
+    /** Une feuille punaisée avec la silhouette du Pokémon à deviner. */
+    private void hint(GuiGraphics g, float partialTick) {
+        if (hint != ClientGameState.hint) {
+            hint = ClientGameState.hint;
+            hintModel = hint == null ? null : PokemonModels.create(hint.species(), null, HINT_SIZE - 4, HINT_SIZE - 4, 0.75f);
+        }
+        if (hint == null) return;
+        FairGui.paper(g, HINT_X, HINT_Y, HINT_SIZE, HINT_SIZE, FairGui.PAPER, FairGui.PAPER_DARK);
+        FairGui.pin(g, HINT_X + HINT_SIZE / 2 - 2, HINT_Y - 1, FairGui.RED);
+        g.flush();
+        g.pose().pushPose();
+        g.pose().translate(-left, -top, 0);
+        g.setColor(0.08f, 0.05f, 0.04f, 1);
+        PokemonModels.draw(hintModel, g, left + HINT_X + 2, top + HINT_Y + 2, 0, partialTick);
+        g.setColor(1, 1, 1, 1);
+        g.pose().popPose();
+    }
+
     private void team(GuiGraphics g, float partialTick) {
         if (lockFree() && !(held != null && moved && held.id().equals(PADLOCK))) g.blit(SHEET, LOCK_X, LOCK_Y, 400, 128, 16, 16, 512, 256);
         for (int i = 0; i < data.team().size() && i < 6; i++) {
@@ -546,6 +570,10 @@ final class WorkshopScreen extends Screen {
         WorkshopPayload.Entry e = drawerAt(x, y);
         if (e == null) e = teamAt(x, y);
         if (e == null) {
+            if (hint != null && x >= HINT_X && x < HINT_X + HINT_SIZE && y >= HINT_Y && y < HINT_Y + HINT_SIZE) {
+                FairGui.tooltip(g, font, Component.translatable("hint.cobblemonalchemy.owner", hint.owner()),
+                        Component.translatable("hint.cobblemonalchemy.desc"), mouseX, mouseY);
+            }
             if (onPadlock(x, y)) FairGui.tooltip(g, font, Component.translatable("workshop.cobblemonalchemy.padlock"),
                     Component.translatable("workshop.cobblemonalchemy.padlock.desc"), mouseX, mouseY);
             if (x >= BADGE_X && x < BADGE_X + BADGES * BADGE_STEP && y >= 0 && y < 16) {

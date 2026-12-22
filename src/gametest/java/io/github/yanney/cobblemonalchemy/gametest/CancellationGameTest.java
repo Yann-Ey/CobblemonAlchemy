@@ -6,6 +6,7 @@ import io.github.yanney.cobblemonalchemy.alchemy.CreatedPokemon;
 import io.github.yanney.cobblemonalchemy.alchemy.Workshop;
 import io.github.yanney.cobblemonalchemy.alchemy.Workshop.Kind;
 import io.github.yanney.cobblemonalchemy.game.Cancellation;
+import io.github.yanney.cobblemonalchemy.game.Hints;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -57,6 +58,10 @@ public class CancellationGameTest implements FabricGameTest {
         Cancellation.check(server, true);
         expect(helper, a, "pikachu", "eevee");
 
+        // Indices : Alice peut voir Aquali ; Bob ne voit rien, Évoli est sous cadenas et Pikachu date d'avant la partie.
+        helper.assertTrue(Hints.send(server) == 1, "un seul indice possible");
+
+        Hints.reset();
         Cancellation.reset();
         TestPlayers.leave(a);
         TestPlayers.leave(b);
