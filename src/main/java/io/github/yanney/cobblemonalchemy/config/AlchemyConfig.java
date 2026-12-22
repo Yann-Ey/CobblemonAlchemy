@@ -70,6 +70,10 @@ public class AlchemyConfig {
         public int rareStatTotal = 480;
         /** Seul le créateur peut capturer son Pokémon pendant ce temps ; ensuite il est volable. */
         public int claimSeconds = 60;
+        /** Chance (en %) que chaque Ball du créateur réussisse, au moins : il a déjà payé son Pokémon en niveaux. */
+        public int makerCatchCommon = 100;
+        public int makerCatchRare = 75;
+        public int makerCatchLegendary = 30;
         public int shinyOneIn = 256;
     }
 
@@ -87,6 +91,9 @@ public class AlchemyConfig {
         workshop.costRare = clamp(workshop.costRare, 0, 100);
         workshop.costLegendary = clamp(workshop.costLegendary, 0, 100);
         workshop.claimSeconds = clamp(workshop.claimSeconds, 0, 600);
+        workshop.makerCatchCommon = clamp(workshop.makerCatchCommon, 0, 100);
+        workshop.makerCatchRare = clamp(workshop.makerCatchRare, 0, 100);
+        workshop.makerCatchLegendary = clamp(workshop.makerCatchLegendary, 0, 100);
         workshop.shinyOneIn = Math.max(1, workshop.shinyOneIn);
     }
 

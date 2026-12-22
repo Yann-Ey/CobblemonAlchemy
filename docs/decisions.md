@@ -2,11 +2,14 @@
 
 ## Choisies par Yann
 - 22/12/2026 : on combine des **éléments** (façon Infinite Craft), pas deux blocs.
+- 22/12/2026 : l'atelier est une table d'alchimiste en textures 16x16, avec des clins d'œil Pokémon (dessinée par `tools/art/workshop_table.py`).
 
 ## Choix par défaut de Claude (modifiables)
 - 5 éléments de départ, 60 min, 5 niveaux d'expérience offerts, pas de starter.
 - Coût d'un Pokémon : 1 niveau (commun), 3 (rare), 8 (légendaire). Les combinaisons d'éléments sont gratuites.
 - Le Pokémon fabriqué est réservé 60 s à son créateur, puis volable.
+- Chaque Ball du créateur réussit au moins à 100 % (commun), 75 % (rare) ou 30 % (légendaire) : à l'essai, 5 Balls de suite rataient un Magmar déjà payé 3 niveaux. Un voleur garde les chances de Cobblemon.
+- Les huit badges de Kanto du rebord s'allument avec les éléments découverts.
 - Paire sans recette : « Ça ne donne rien ». Les paires déjà essayées sont grisées.
 
 ## Pas encore fait

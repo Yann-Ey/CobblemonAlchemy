@@ -1,6 +1,7 @@
 package io.github.yanney.cobblemonalchemy.gametest;
 
 import com.cobblemon.mod.common.Cobblemon;
+import com.cobblemon.mod.common.api.pokeball.catching.CaptureContext;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import io.github.yanney.cobblemonalchemy.alchemy.CreatedPokemon;
@@ -66,7 +67,13 @@ public class WorkshopGameTest implements FabricGameTest {
         Pokemon magmar = spawned.get(0).getPokemon();
         helper.assertTrue(CreatedPokemon.canCapture(magmar, maker), "le créateur peut le capturer");
         helper.assertTrue(!CreatedPokemon.canCapture(magmar, rival), "le rival doit attendre");
+        CaptureContext missed = new CaptureContext(1, false, false);
+        helper.assertTrue(CreatedPokemon.helpMaker(missed, magmar, rival) == missed, "le rival garde les chances de Cobblemon");
         spawned.get(0).discard();
+        PokemonEntity common = CreatedPokemon.spawn(maker, CreatedPokemon.species("eevee"));
+        helper.assertTrue(CreatedPokemon.helpMaker(missed, common.getPokemon(), maker).isSuccessfulCapture(),
+                "le créateur attrape un Pokémon commun du premier coup");
+        common.discard();
         int saved = AlchemyConfig.get().workshop.claimSeconds;
         AlchemyConfig.get().workshop.claimSeconds = 0;
         PokemonEntity free = CreatedPokemon.spawn(maker, CreatedPokemon.species("eevee"));
