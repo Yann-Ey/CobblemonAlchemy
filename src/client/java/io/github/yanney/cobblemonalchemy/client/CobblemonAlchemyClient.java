@@ -30,6 +30,7 @@ public class CobblemonAlchemyClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        BattleKey.register();
         ClientPlayNetworking.registerGlobalReceiver(OpenSetupPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> context.client().setScreen(new SetupScreen(payload))));
         ClientPlayNetworking.registerGlobalReceiver(HudPayload.TYPE, (payload, context) ->

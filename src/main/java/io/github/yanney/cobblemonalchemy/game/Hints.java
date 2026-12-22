@@ -1,6 +1,9 @@
 package io.github.yanney.cobblemonalchemy.game;
 
 import com.cobblemon.mod.common.pokemon.Pokemon;
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.reflect.TypeToken;
 import io.github.yanney.cobblemonalchemy.config.AlchemyConfig;
 import io.github.yanney.cobblemonalchemy.network.HintPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -24,11 +27,20 @@ import java.util.UUID;
  */
 public final class Hints {
     /** Espèces déjà montrées à chaque joueur, pour ne pas répéter le même indice. */
-    private static final Map<UUID, Set<ResourceLocation>> SHOWN = new HashMap<>();
+    private static final Map<UUID, Set<String>> SHOWN = new HashMap<>();
 
     private record Target(ServerPlayer owner, ResourceLocation species) {}
 
     private Hints() {}
+
+    static JsonElement save() {
+        return new Gson().toJsonTree(SHOWN);
+    }
+
+    static void load(JsonElement saved) {
+        SHOWN.clear();
+        SHOWN.putAll(new Gson().fromJson(saved, new TypeToken<HashMap<UUID, Set<String>>>() {}));
+    }
 
     public static void reset() {
         SHOWN.clear();
@@ -51,7 +63,7 @@ public final class Hints {
                 viewer.sendSystemMessage(Component.translatable("hint.cobblemonalchemy.none").withStyle(ChatFormatting.GRAY));
                 continue;
             }
-            SHOWN.computeIfAbsent(viewer.getUUID(), id -> new HashSet<>()).add(target.species);
+            SHOWN.computeIfAbsent(viewer.getUUID(), id -> new HashSet<>()).add(target.species.toString());
             String owner = target.owner.getGameProfile().getName();
             viewer.sendSystemMessage(Component.translatable("hint.cobblemonalchemy.chat", owner).withStyle(ChatFormatting.LIGHT_PURPLE));
             if (ServerPlayNetworking.canSend(viewer, HintPayload.TYPE)) {
@@ -65,13 +77,13 @@ public final class Hints {
     /** Un Pokémon adverse qu'on peut encore annuler (pas sous cadenas), si possible jamais montré à ce joueur. */
     private static Target pick(MinecraftServer server, ServerPlayer viewer) {
         List<Target> fresh = new ArrayList<>(), seen = new ArrayList<>();
-        Set<ResourceLocation> shown = SHOWN.getOrDefault(viewer.getUUID(), Set.of());
+        Set<String> shown = SHOWN.getOrDefault(viewer.getUUID(), Set.of());
         for (ServerPlayer owner : server.getPlayerList().getPlayers()) {
             if (owner == viewer || owner.isSpectator()) continue;
             for (Pokemon p : Cancellation.madeDuringGame(owner)) {
                 if (p.getUuid().equals(Cancellation.locked(owner))) continue;
                 ResourceLocation species = p.getSpecies().getResourceIdentifier();
-                (shown.contains(species) ? seen : fresh).add(new Target(owner, species));
+                (shown.contains(species.toString()) ? seen : fresh).add(new Target(owner, species));
             }
         }
         List<Target> from = fresh.isEmpty() ? seen : fresh;

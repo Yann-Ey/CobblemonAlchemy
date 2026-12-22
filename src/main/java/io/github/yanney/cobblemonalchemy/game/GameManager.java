@@ -3,6 +3,7 @@ package io.github.yanney.cobblemonalchemy.game;
 import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
 import com.cobblemon.mod.common.pokemon.Pokemon;
+import com.google.gson.JsonObject;
 import io.github.yanney.cobblemonalchemy.CobblemonAlchemy;
 import io.github.yanney.cobblemonalchemy.config.AlchemyConfig;
 import io.github.yanney.cobblemonalchemy.alchemy.Workshop;
@@ -43,6 +44,8 @@ public final class GameManager {
     private static Long forcedSeed;
     /** Le collage progressif du stade commence au plus tard 60 s avant la fin. */
     private static final int ARENA_LEAD_SECONDS = 60;
+    /** Un plantage fait perdre au plus 10 s de partie. */
+    private static final int SAVE_EVERY_TICKS = 200;
 
     private GameManager() {}
 
@@ -87,6 +90,8 @@ public final class GameManager {
         }
         CobblemonAlchemy.LOGGER.info("Partie lancée pour {} min (graine {})", minutes, seed);
         warnIfArenaMissing(server);
+        SavedGame.remember(server);
+        save(server);
     }
 
     /** Le stade est activé mais son fichier est introuvable : on prévient l'hôte tout de suite. */
@@ -103,13 +108,59 @@ public final class GameManager {
         }
     }
 
+    /** Fin voulue de la partie : elle ne reviendra pas au prochain lancement du monde. */
     public static void stop(MinecraftServer server, boolean announce) {
+        reset(server, announce);
+        SavedGame.delete(server);
+    }
+
+    /** Le monde se ferme : la partie en cours est gardée pour le prochain lancement. */
+    public static void shutdown(MinecraftServer server) {
+        if (running && !SavedGame.paused()) save(server);
+        reset(server, false);
+    }
+
+    private static void save(MinecraftServer server) {
+        JsonObject state = new JsonObject();
+        state.addProperty("ticksLeft", ticksLeft);
+        state.add("workshop", Workshop.save());
+        state.add("cancellation", Cancellation.save());
+        state.add("hints", Hints.save());
+        state.add("starter", StarterPrompt.save());
+        state.add("stats", GameStats.save());
+        SavedGame.write(server, state);
+    }
+
+    /** Au lancement du monde : retrouve la partie coupée, en pause jusqu'au retour des joueurs. */
+    public static void restore(MinecraftServer server) {
+        reset(server, false);
+        JsonObject state = SavedGame.read(server);
+        if (state == null) return;
+        ticksLeft = state.get("ticksLeft").getAsLong();
+        random = new Random();
+        Workshop.load(state.get("workshop"));
+        Cancellation.load(state.getAsJsonObject("cancellation"));
+        Hints.load(state.get("hints"));
+        StarterPrompt.load(state.get("starter"));
+        GameStats.load(state.get("stats"));
+        running = true;
+        CobblemonAlchemy.LOGGER.info("Partie en cours retrouvée : {} s restantes, en attente des joueurs", secondsLeft());
+    }
+
+    /** Repart sans attendre les absents ; false si aucune partie n'est en pause. */
+    public static boolean resume(MinecraftServer server) {
+        return running && SavedGame.unpause(server);
+    }
+
+    private static void reset(MinecraftServer server, boolean announce) {
+        SavedGame.clear();
         if (running) sendHud(server, HudPayload.stopped());
         ArenaBattles.reset();
         Cancellation.reset();
         Hints.reset();
         StarterPrompt.restore(server);
         arenaPrepared = false;
+        ArenaStructure.cancelLoading();
         if (running && announce) {
             server.getPlayerList().broadcastSystemMessage(Component.translatable("game.cobblemonalchemy.stopped"), false);
             GameStats.announce(server);
@@ -132,6 +183,11 @@ public final class GameManager {
     public static void tick(MinecraftServer server) {
         if (!running) return;
         tickHud(server);
+        if (SavedGame.paused()) {
+            if (SavedGame.everyoneBack(server)) resume(server);
+            return;
+        }
+        if (server.getTickCount() % SAVE_EVERY_TICKS == 0) save(server);
         ticksLeft--;
         if (ticksLeft % 20 == 0) {
             Cancellation.check(server, false);
@@ -146,7 +202,7 @@ public final class GameManager {
             }
             int countdown = countdownSeconds();
             if (!arenaPrepared && s <= Math.max(countdown, ARENA_LEAD_SECONDS)) {
-                arenaPrepared = ArenaStructure.start(server);
+                arenaPrepared = ArenaStructure.startWhenLoaded(server);
             }
             if (s > 0 && s <= countdown) {
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) {
@@ -185,6 +241,7 @@ public final class GameManager {
         running = true;
         ticksLeft = ticks;
         Cancellation.begin(server);
+        SavedGame.remember(server);
     }
 
     /** Fin du temps : arène, niveau commun, combat final. */

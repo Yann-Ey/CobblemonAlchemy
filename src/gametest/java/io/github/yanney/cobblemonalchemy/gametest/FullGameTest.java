@@ -14,11 +14,14 @@ import io.github.yanney.cobblemonalchemy.alchemy.CreatedPokemon;
 import io.github.yanney.cobblemonalchemy.alchemy.RecipeBook;
 import io.github.yanney.cobblemonalchemy.alchemy.Workshop;
 import io.github.yanney.cobblemonalchemy.config.AlchemyConfig;
+import io.github.yanney.cobblemonalchemy.game.Cancellation;
 import io.github.yanney.cobblemonalchemy.game.GameManager;
+import io.github.yanney.cobblemonalchemy.game.GameStats;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -32,6 +35,43 @@ import java.util.function.Consumer;
 public class FullGameTest implements FabricGameTest {
     private static final String[][] TEAMS = {{"magmar", "squirtle"}, {"bulbasaur", "abra"}};
     private static final List<BattleVictoryEvent> VICTORIES = new ArrayList<>();
+
+    /** Le monde se ferme en pleine partie : au retour, tout est retrouvé, et le chrono attend les absents. */
+    @GameTest(template = EMPTY_STRUCTURE, batch = "reprise", timeoutTicks = 600)
+    public void gameSurvivesRestart(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerPlayer a = TestPlayers.join(helper, "Hote", 0), b = TestPlayers.join(helper, "Ami", 1);
+        GameManager.start(server, 60);
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(Workshop.discover(a, "essai"), "nouvel élément");
+            Pokemon fetiche = CreatedPokemon.species("magikarp").create(10);
+            Cobblemon.INSTANCE.getStorage().getParty(a).add(fetiche);
+            helper.assertTrue(Cancellation.lock(a, fetiche), "cadenas posé");
+            GameStats.pokemonCreated(a);
+            long left = GameManager.secondsLeft();
+            GameManager.shutdown(server);
+            helper.assertFalse(GameManager.isRunning(), "rien ne tourne une fois le monde fermé");
+            server.getPlayerList().remove(b);
+            GameManager.restore(server);
+            helper.assertTrue(GameManager.isRunning() && GameManager.secondsLeft() == left, "chrono retrouvé : " + GameManager.secondsLeft());
+            helper.assertFalse(Workshop.discover(a, "essai"), "élément retrouvé");
+            helper.assertTrue(fetiche.getUuid().equals(Cancellation.locked(a)) && GameStats.created(a) == 1, "cadenas et compteur retrouvés");
+            helper.assertTrue(Cancellation.madeDuringGame(a).contains(fetiche), "ce Pokémon compte toujours pour la partie");
+            helper.runAfterDelay(60, () -> {
+                helper.assertTrue(GameManager.secondsLeft() == left, "le chrono doit attendre le joueur absent");
+                helper.assertTrue(GameManager.resume(server), "reprise sans attendre");
+                helper.assertFalse(GameManager.resume(server), "déjà repartie");
+                helper.runAfterDelay(60, () -> {
+                    helper.assertTrue(GameManager.secondsLeft() < left, "le chrono doit repartir");
+                    GameManager.stop(server, false);
+                    GameManager.restore(server);
+                    helper.assertFalse(GameManager.isRunning(), "une partie arrêtée ne revient pas");
+                    server.getPlayerList().remove(a);
+                    helper.succeed();
+                });
+            });
+        });
+    }
 
     @GameTest(template = EMPTY_STRUCTURE, batch = "partie", timeoutTicks = 300000)
     public void fullGame(GameTestHelper helper) {

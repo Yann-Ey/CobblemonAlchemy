@@ -42,7 +42,8 @@ public class CobblemonAlchemy implements ModInitializer {
             ArenaStructure.tickLights(server);
             ArenaBattles.tick(server);
         });
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> GameManager.stop(server, false));
+        ServerLifecycleEvents.SERVER_STARTED.register(GameManager::restore);
+        ServerLifecycleEvents.SERVER_STOPPING.register(GameManager::shutdown);
         LOGGER.info("Cobblemon Alchemy chargé");
     }
 }
