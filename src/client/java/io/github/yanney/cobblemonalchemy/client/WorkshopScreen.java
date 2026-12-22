@@ -47,10 +47,13 @@ final class WorkshopScreen extends Screen {
     private static final int MIN_X = 18, MAX_X = 220, MIN_Y = 18, MAX_Y = 150;
     /** Distance à laquelle deux icônes se touchent, et nombre d'éléments laissés sur la table. */
     private static final int TOUCH = 17, MAX_TOKENS = 14;
-    /** Durée du suspense (couleur de la rareté, puis le Pokémon) et délai avant de rendre la main au joueur. */
+    /** Durée du suspense avant de montrer le Pokémon et délai avant de rendre la main au joueur. */
     private static final int SUSPENSE = 16, CLOSE_AFTER = 55;
     /** Recul de l'ombre d'un Pokémon, pour que le modèle passe toujours devant. */
     private static final int SHADOW_DEPTH = 100, SMALL_SHADOW_DEPTH = 20;
+    /** Le cadenas attend à gauche de l'équipe ; on le fait glisser sur le Pokémon à protéger. */
+    private static final int LOCK_X = 54, LOCK_Y = 201;
+    private static final String PADLOCK = "cadenas";
     private static final int[] RARITY_COLORS = {0xFF7FD88C, 0xFF6FB0FF, 0xFFD58BFF};
     private static final int CREAM = 0xFFF4E2BE, FADED = 0xFFB79A72, BRASS = 0xFFFFD27A, RED = 0xFFFF8A70;
     private static final Workshop.Kind[] KINDS = Workshop.Kind.values();
@@ -243,6 +246,14 @@ final class WorkshopScreen extends Screen {
         return y >= TEAM_Y && y < TEAM_Y + 18 && x >= TEAM_X && i < data.team().size() ? data.team().get(i) : null;
     }
 
+    private boolean lockFree() {
+        return data.lock().equals(WorkshopPayload.LOCK_FREE);
+    }
+
+    private boolean onPadlock(double x, double y) {
+        return lockFree() && x >= LOCK_X && x < LOCK_X + 16 && y >= LOCK_Y && y < LOCK_Y + 16;
+    }
+
     /** Élément posé sous la souris, celui du dessus d'abord ; le cercle compte aussi. */
     private Token tokenAt(double x, double y) {
         if (first != null && over(first, x, y)) return first;
@@ -294,7 +305,8 @@ final class WorkshopScreen extends Screen {
     private void place(WorkshopPayload.Entry e) {
         clearRing();
         first = new Token(e, RING_X - 8, RING_Y - 8);
-        data = new WorkshopPayload(data.elements(), data.team(), data.tried(), data.total(), data.costs(), WorkshopPayload.Outcome.NONE);
+        data = new WorkshopPayload(data.elements(), data.team(), data.tried(), data.total(), data.costs(), data.lock(),
+                WorkshopPayload.Outcome.NONE);
     }
 
     /** Les éléments restés sur la Poké Ball s'écartent, vers la place la plus libre sur le bois. */
@@ -355,15 +367,18 @@ final class WorkshopScreen extends Screen {
         }
         message(g);
         if (held != null && moved) {
-            Token target = waiting ? null : touching(mx, my);
+            boolean padlock = held.id().equals(PADLOCK);
+            Token target = waiting || padlock ? null : touching(mx, my);
             g.pose().pushPose();
             g.pose().translate(0, 0, 200);
             icon(g, held, mx - 8, my - 8);
             g.pose().popPose();
+            if (padlock && teamAt(mx, my) != null) corners(g, TEAM_X + Mth.floor((mx - TEAM_X) / (double) TEAM_STEP) * TEAM_STEP + 1, TEAM_Y + 1, BRASS);
             if (target != null) corners(g, Math.round(target.x), Math.round(target.y), wasTried(held, target.entry) ? FADED : BRASS);
         }
         g.pose().popPose();
         if (held == null) tooltip(g, mouseX, mouseY);
+        CancelBanner.render(g, partialTick);
     }
 
     private boolean wasTried(WorkshopPayload.Entry a, WorkshopPayload.Entry b) {
@@ -413,15 +428,8 @@ final class WorkshopScreen extends Screen {
         g.drawString(font, count, DRAWER_X + COLS * CELL - 4 - font.width(count), 25, FADED);
     }
 
-    /** Le contour de la Poké Ball peinte : sombre au repos, il prend la couleur de la rareté juste avant de montrer le Pokémon. */
+    /** Sur la Poké Ball peinte : une petite Ball qui remue, puis le Pokémon. */
     private void circle(GuiGraphics g, float partialTick) {
-        int glow = waiting || first != null ? BRASS : 0;
-        if (showsPokemon()) glow = outcomeAge >= SUSPENSE || outcomeAge / 2 % 2 == 0 ? rarityColor() : 0;
-        if (glow != 0) {
-            g.setColor((glow >> 16 & 255) / 255f, (glow >> 8 & 255) / 255f, (glow & 255) / 255f, 1);
-            g.blit(SHEET, RING_X - RING_R, RING_Y - RING_R, 400, 0, RING_R * 2, RING_R * 2, 512, 256);
-            g.setColor(1, 1, 1, 1);
-        }
         if (!showsPokemon()) return;
         if (outcomeAge < SUSPENSE) {
             FairGui.sprite(g, FairGui.Sprite.BALL, RING_X - 8 + (outcomeAge / 2 % 2 == 0 ? 1 : -1), RING_Y - 8);
@@ -465,6 +473,10 @@ final class WorkshopScreen extends Screen {
     }
 
     private void icon(GuiGraphics g, WorkshopPayload.Entry e, float x, float y) {
+        if (e.id().equals(PADLOCK)) {
+            g.blit(SHEET, Math.round(x), Math.round(y), 400, 128, 16, 16, 512, 256);
+            return;
+        }
         if (e.id().startsWith(Workshop.POKEMON_PREFIX)) {
             model(teamModels.get(e.id()), g, Math.round(x), Math.round(y), 0, 0);
             return;
@@ -488,12 +500,19 @@ final class WorkshopScreen extends Screen {
     }
 
     private void team(GuiGraphics g, float partialTick) {
+        if (lockFree() && !(held != null && moved && held.id().equals(PADLOCK))) g.blit(SHEET, LOCK_X, LOCK_Y, 400, 128, 16, 16, 512, 256);
         for (int i = 0; i < data.team().size() && i < 6; i++) {
             WorkshopPayload.Entry e = data.team().get(i);
             int x = TEAM_X + i * TEAM_STEP;
             if (e == held && moved) continue;
             if (!model(teamModels.get(e.id()), g, x, TEAM_Y, 0, partialTick)) {
                 g.drawString(font, e.name().substring(0, 1), x + 7, TEAM_Y + 6, CREAM);
+            }
+            if (e.id().equals(data.lock())) {
+                g.pose().pushPose();
+                g.pose().translate(0, 0, 150);
+                g.blit(SHEET, x + 11, TEAM_Y + 10, 420, 128, 7, 8, 512, 256);
+                g.pose().popPose();
             }
         }
     }
@@ -527,6 +546,8 @@ final class WorkshopScreen extends Screen {
         WorkshopPayload.Entry e = drawerAt(x, y);
         if (e == null) e = teamAt(x, y);
         if (e == null) {
+            if (onPadlock(x, y)) FairGui.tooltip(g, font, Component.translatable("workshop.cobblemonalchemy.padlock"),
+                    Component.translatable("workshop.cobblemonalchemy.padlock.desc"), mouseX, mouseY);
             if (x >= BADGE_X && x < BADGE_X + BADGES * BADGE_STEP && y >= 0 && y < 16) {
                 g.renderTooltip(font, Component.translatable("workshop.cobblemonalchemy.badges", earnedBadges()), mouseX, mouseY);
             }
@@ -534,6 +555,7 @@ final class WorkshopScreen extends Screen {
         }
         List<Component> text = new ArrayList<>();
         text.add(Component.literal(e.name()));
+        if (e.id().equals(data.lock())) text.add(Component.translatable("workshop.cobblemonalchemy.padlock.on").withColor(BRASS & 0xFFFFFF));
         if (e.id().equals("pokeball")) {
             for (int i = 0; i < Math.min(3, data.costs().size()); i++) {
                 text.add(Component.translatable("workshop.cobblemonalchemy.cost." + i, data.costs().get(i)).withColor(RARITY_COLORS[i] & 0xFFFFFF));
@@ -583,6 +605,7 @@ final class WorkshopScreen extends Screen {
         }
         WorkshopPayload.Entry e = token != null ? token.entry : drawerAt(x, y);
         if (e == null) e = teamAt(x, y);
+        if (e == null && onPadlock(x, y)) e = new WorkshopPayload.Entry(PADLOCK, "", "");
         if (button != 0 || e == null) return super.mouseClicked(mouseX, mouseY, button);
         setFocused(null);
         if (waiting) return true;
@@ -616,9 +639,18 @@ final class WorkshopScreen extends Screen {
         Token from = heldToken;
         held = null;
         heldToken = null;
-        if (moved) release(e, x, y);
+        if (e.id().equals(PADLOCK)) padlock(x, y);
+        else if (moved) release(e, x, y);
         else click(e, from);
         return true;
+    }
+
+    private void padlock(double x, double y) {
+        WorkshopPayload.Entry pokemon = moved ? teamAt(x, y) : null;
+        if (pokemon == null) return;
+        sound(SoundEvents.CHEST_LOCKED, 1.3f);
+        burst(TEAM_X + data.team().indexOf(pokemon) * TEAM_STEP + 9, TEAM_Y + 9, 14, BRASS);
+        ClientPlayNetworking.send(new WorkshopActionPayload(WorkshopActionPayload.LOCK, pokemon.id(), ""));
     }
 
     /** L'élément tenu est lâché : sur un autre, sur un Pokémon de l'équipe, sur le bois, ou rangé dans le tiroir. */

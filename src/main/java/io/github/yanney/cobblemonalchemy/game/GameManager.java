@@ -70,6 +70,7 @@ public final class GameManager {
         running = true;
         ticksLeft = minutes * 60L * 20L;
         GameStats.reset();
+        Cancellation.begin(server);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (cfg.giveKit) giveKit(p, cfg);
             p.giveExperienceLevels(cfg.startLevels);
@@ -101,6 +102,7 @@ public final class GameManager {
     public static void stop(MinecraftServer server, boolean announce) {
         if (running) sendHud(server, HudPayload.stopped());
         ArenaBattles.reset();
+        Cancellation.reset();
         arenaPrepared = false;
         if (running && announce) {
             server.getPlayerList().broadcastSystemMessage(Component.translatable("game.cobblemonalchemy.stopped"), false);
@@ -126,6 +128,7 @@ public final class GameManager {
         tickHud(server);
         ticksLeft--;
         if (ticksLeft % 20 == 0) {
+            Cancellation.check(server, false);
             long s = ticksLeft / 20;
             if (s == 600 || s == 300 || s == 60) {
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) {
@@ -175,10 +178,12 @@ public final class GameManager {
         stop(server, false);
         running = true;
         ticksLeft = ticks;
+        Cancellation.begin(server);
     }
 
     /** Fin du temps : arène, niveau commun, combat final. */
     public static void endPhase(MinecraftServer server) {
+        if (running) Cancellation.check(server, true);
         GameStats.announce(server);
         boolean prepared = arenaPrepared;
         stop(server, false);

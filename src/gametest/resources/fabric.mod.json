@@ -7,6 +7,7 @@
   "entrypoints": {
     "fabric-gametest": [
       "io.github.yanney.cobblemonalchemy.gametest.WorkshopGameTest",
+      "io.github.yanney.cobblemonalchemy.gametest.CancellationGameTest",
       "io.github.yanney.cobblemonalchemy.gametest.FullGameTest"
     ]
   },

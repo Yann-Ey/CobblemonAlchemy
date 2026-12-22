@@ -1,6 +1,7 @@
 package io.github.yanney.cobblemonalchemy.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.yanney.cobblemonalchemy.network.CancelPayload;
 import io.github.yanney.cobblemonalchemy.network.HudPayload;
 import io.github.yanney.cobblemonalchemy.network.OpenSetupPayload;
 import io.github.yanney.cobblemonalchemy.network.WorkshopActionPayload;
@@ -32,6 +33,8 @@ public class CobblemonAlchemyClient implements ClientModInitializer {
                 context.client().execute(() -> ClientGameState.onHud(payload)));
         ClientPlayNetworking.registerGlobalReceiver(WorkshopPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> onWorkshop(context.client(), payload)));
+        ClientPlayNetworking.registerGlobalReceiver(CancelPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> CancelBanner.add(payload)));
         KeyBindingHelper.registerKeyBinding(WORKSHOP_KEY);
         KeyBindingHelper.registerKeyBinding(SCAN_KEY);
         KeyBindingHelper.registerKeyBinding(HUD_KEY);
@@ -39,6 +42,7 @@ public class CobblemonAlchemyClient implements ClientModInitializer {
             while (WORKSHOP_KEY.consumeClick()) request(client, WorkshopActionPayload.OPEN);
             while (SCAN_KEY.consumeClick()) request(client, WorkshopActionPayload.SCAN);
             while (HUD_KEY.consumeClick()) ClientGameState.toggleHud();
+            CancelBanner.tick();
         });
         HudRenderCallback.EVENT.register(GameHud::render);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientGameState.disconnect());
@@ -53,6 +57,6 @@ public class CobblemonAlchemyClient implements ClientModInitializer {
     private static void onWorkshop(Minecraft client, WorkshopPayload payload) {
         if (client.screen instanceof WorkshopScreen screen) screen.update(payload);
         // Réponse arrivée après la fermeture de l'atelier : on ne le rouvre pas.
-        else if (payload.outcome().kind() < 0 && client.screen == null) client.setScreen(new WorkshopScreen(payload));
+        else if (payload.outcome().kind() == WorkshopPayload.Outcome.NONE.kind() && client.screen == null) client.setScreen(new WorkshopScreen(payload));
     }
 }

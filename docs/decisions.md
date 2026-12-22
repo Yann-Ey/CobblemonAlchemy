@@ -7,6 +7,7 @@
 - 22/12/2026 : ombre derrière chaque Pokémon de l'atelier.
 - 22/12/2026 : bois calme partout (Yann : « planches trop détaillées ») : lames de 16 pixels, presque unies, sans clous.
 - 22/12/2026 : menu en stand de fête foraine, repris du code commun de CobblemonShinyRace (`FairGui`, `FairButton`, `SetupScreen`).
+- 22/12/2026 : contour de la Poké Ball toujours blanc ; la rareté se lit dans la couleur du nom du Pokémon.
 
 ## Choix par défaut de Claude (modifiables)
 - 5 éléments de départ, 60 min, 5 niveaux d'expérience offerts, pas de starter.
@@ -14,7 +15,9 @@
 - Le Pokémon fabriqué est réservé 60 s à son créateur, puis volable.
 - Chaque Ball du créateur réussit au moins à 100 % (commun), 75 % (rare) ou 30 % (légendaire) : à l'essai, 5 Balls de suite rataient un Magmar déjà payé 3 niveaux. Un voleur garde les chances de Cobblemon.
 - Les huit badges de Kanto du rebord s'allument avec les éléments découverts.
+- Annulation : contrôlée chaque seconde, PC compris. Une espèce que deux joueurs possèdent disparaît partout et ne peut plus être refaite de la partie. Seule l'espèce exacte compte, et on attend la fin d'un combat en cours. Les Pokémon d'avant la partie ne sont jamais touchés ; l'objet tenu est rendu.
+- Cadenas : un seul Pokémon protégé par joueur, choix définitif. Le double de l'adversaire disparaît quand même. Si toute une équipe est annulée, l'autre joueur gagne sans combat.
 - Paire sans recette : « Ça ne donne rien ». Les paires déjà essayées sont grisées.
 
 ## Pas encore fait
-Annulation des espèces en double, indices, cadenas, choix des 6 en 60 s, arbre de fin, légendaires de l'add-on Complete Cobblemon Collection, grand livre (150 éléments, 500 Pokémon).
+Indices, choix des 6 en 60 s, arbre de fin, légendaires de l'add-on Complete Cobblemon Collection, grand livre (150 éléments, 500 Pokémon).

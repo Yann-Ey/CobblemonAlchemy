@@ -100,5 +100,16 @@
   "workshop.cobblemonalchemy.scan_new": "Nouvel élément : %s",
   "workshop.cobblemonalchemy.scan_known": "%s : déjà découvert",
   "workshop.cobblemonalchemy.scan_nothing": "Rien à scanner ici.",
-  "workshop.cobblemonalchemy.reserved": "Réservé à son créateur encore %s s"
+  "workshop.cobblemonalchemy.reserved": "Réservé à son créateur encore %s s",
+  "setup.cobblemonalchemy.opt.cancel": "Annulation",
+  "setup.cobblemonalchemy.opt.cancel.desc": "Un Pokémon que deux joueurs possèdent disparaît des deux équipes, et personne ne peut le refaire.",
+  "setup.cobblemonalchemy.opt.padlock": "Cadenas",
+  "setup.cobblemonalchemy.opt.padlock.desc": "Chaque joueur peut protéger un seul Pokémon de l'annulation.",
+  "cancel.cobblemonalchemy.stamp": "ANNULÉ",
+  "cancel.cobblemonalchemy.lost": "✖ %s est annulé ! Perdu par : %s",
+  "cancel.cobblemonalchemy.kept": "Protégé par un cadenas chez : %s",
+  "workshop.cobblemonalchemy.burned": "Ce Pokémon est annulé pour toute la partie.",
+  "workshop.cobblemonalchemy.padlock": "Cadenas",
+  "workshop.cobblemonalchemy.padlock.desc": "Fais-le glisser sur un Pokémon de ton équipe pour le protéger de l'annulation. Un seul, et c'est définitif.",
+  "workshop.cobblemonalchemy.padlock.on": "Protégé par ton cadenas"
 }

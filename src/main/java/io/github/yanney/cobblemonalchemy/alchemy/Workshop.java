@@ -8,6 +8,7 @@ import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.cobblemon.mod.common.pokemon.Species;
 import io.github.yanney.cobblemonalchemy.CobblemonAlchemy;
 import io.github.yanney.cobblemonalchemy.config.AlchemyConfig;
+import io.github.yanney.cobblemonalchemy.game.Cancellation;
 import io.github.yanney.cobblemonalchemy.game.GameManager;
 import io.github.yanney.cobblemonalchemy.game.GameStats;
 import io.github.yanney.cobblemonalchemy.network.WorkshopPayload;
@@ -44,6 +45,7 @@ import java.util.UUID;
 public final class Workshop {
     public static final String POKEMON_PREFIX = "pkmn:";
     private static final double SCAN_RANGE = 6;
+    private static final String BURNED = "workshop.cobblemonalchemy.burned";
 
     public enum Kind { NOTHING, ELEMENT, ALREADY_KNOWN, POKEMON, EVOLUTION, REFUSED }
 
@@ -89,7 +91,20 @@ public final class Workshop {
 
     public static void open(ServerPlayer player) {
         if (!allowed(player)) return;
-        send(player, null);
+        send(player, WorkshopPayload.Outcome.NONE);
+    }
+
+    /** L'équipe a changé en dehors de l'atelier : met à jour l'écran s'il est ouvert, sans l'ouvrir. */
+    public static void refresh(ServerPlayer player) {
+        send(player, WorkshopPayload.Outcome.REFRESH);
+    }
+
+    /** Pose le cadenas sur un Pokémon de l'équipe : choix définitif. */
+    public static void lock(ServerPlayer player, String who) {
+        if (!allowed(player)) return;
+        Pokemon pokemon = who.startsWith(POKEMON_PREFIX) ? pokemon(Cobblemon.INSTANCE.getStorage().getParty(player), who) : null;
+        if (pokemon != null) Cancellation.lock(player, pokemon);
+        refresh(player);
     }
 
     public static void handleCombine(ServerPlayer player, String a, String b) {
@@ -101,7 +116,7 @@ public final class Workshop {
             CobblemonAlchemy.LOGGER.error("Combinaison {} + {} de {}", a, b, player.getGameProfile().getName(), e);
             result = Result.refused("workshop.cobblemonalchemy.error");
         }
-        send(player, result);
+        send(player, new WorkshopPayload.Outcome(result.kind().ordinal(), result.id(), name(result), result.rarity(), result.message()));
     }
 
     private static boolean allowed(ServerPlayer player) {
@@ -133,6 +148,7 @@ public final class Workshop {
         String id = RecipeBook.get().element(element).pokemon;
         Species species = id == null ? null : CreatedPokemon.species(id);
         if (species == null) return Result.of(Kind.NOTHING, "");
+        if (Cancellation.isBurned(species)) return Result.refused(BURNED);
         int rarity = CreatedPokemon.rarity(species);
         if (!pay(player, CreatedPokemon.cost(rarity))) return Result.refused("workshop.cobblemonalchemy.no_xp");
         CreatedPokemon.spawn(player, species);
@@ -147,9 +163,20 @@ public final class Workshop {
         if (keep == null || used == null || keep == used) return Result.refused("workshop.cobblemonalchemy.unknown");
         if (inBattle(player)) return Result.refused("workshop.cobblemonalchemy.in_battle");
         if (keep.getSpecies() != used.getSpecies()) return Result.of(Kind.NOTHING, "");
+        if (used.getUuid().equals(Cancellation.locked(player))) {
+            // Le Pokémon protégé est toujours celui qui reste.
+            Pokemon other = keep;
+            keep = used;
+            used = other;
+        }
+        boolean burned = false;
         for (Evolution evolution : keep.getSpecies().getEvolutions()) {
             Species target = target(evolution);
             if (target == null) continue;
+            if (Cancellation.isBurned(target)) {
+                burned = true;
+                continue;
+            }
             int rarity = CreatedPokemon.rarity(target);
             if (!pay(player, CreatedPokemon.cost(rarity))) return Result.refused("workshop.cobblemonalchemy.no_xp");
             recall(used);
@@ -157,7 +184,7 @@ public final class Workshop {
             change(keep, target);
             return new Result(Kind.EVOLUTION, target.getResourceIdentifier().toString(), rarity, "");
         }
-        return Result.refused("workshop.cobblemonalchemy.no_evolution");
+        return Result.refused(burned ? BURNED : "workshop.cobblemonalchemy.no_evolution");
     }
 
     /** Pokémon + élément : transformation écrite dans le livre de recettes (Évoli + Eau = Aquali). */
@@ -169,6 +196,7 @@ public final class Workshop {
         String id = RecipeBook.get().transform(pokemon.getSpecies().getResourceIdentifier().getPath(), element);
         Species target = id == null ? null : CreatedPokemon.species(id);
         if (target == null) return Result.of(Kind.NOTHING, "");
+        if (Cancellation.isBurned(target)) return Result.refused(BURNED);
         int rarity = CreatedPokemon.rarity(target);
         if (!pay(player, CreatedPokemon.cost(rarity))) return Result.refused("workshop.cobblemonalchemy.no_xp");
         change(pokemon, target);
@@ -268,7 +296,7 @@ public final class Workshop {
 
     // ---------------------------------------------------------------- envoi au client
 
-    private static void send(ServerPlayer player, Result result) {
+    private static void send(ServerPlayer player, WorkshopPayload.Outcome outcome) {
         if (!ServerPlayNetworking.canSend(player, WorkshopPayload.TYPE)) return;
         State state = state(player);
         List<WorkshopPayload.Entry> elements = new ArrayList<>();
@@ -282,10 +310,13 @@ public final class Workshop {
                     p.getSpecies().getResourceIdentifier().toString()));
         }
         AlchemyConfig.WorkshopSettings w = AlchemyConfig.get().workshop;
+        AlchemyConfig.GameSettings g = AlchemyConfig.get().game;
+        UUID locked = Cancellation.locked(player);
+        String lock = !g.cancelDuplicates || !g.padlock ? WorkshopPayload.LOCK_OFF
+                : locked == null ? WorkshopPayload.LOCK_FREE : POKEMON_PREFIX + locked;
         ServerPlayNetworking.send(player, new WorkshopPayload(elements, team, List.copyOf(state.tried),
                 RecipeBook.get().ids().size(), List.of(w.costCommon, w.costRare, w.costLegendary),
-                result == null ? WorkshopPayload.Outcome.NONE
-                        : new WorkshopPayload.Outcome(result.kind().ordinal(), result.id(), name(result), result.rarity(), result.message())));
+                lock, outcome));
     }
 
     private static String name(Result result) {
