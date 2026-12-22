@@ -5,6 +5,7 @@ import com.cobblemon.mod.common.api.pokeball.catching.CaptureContext;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import io.github.yanney.cobblemonalchemy.alchemy.CreatedPokemon;
+import io.github.yanney.cobblemonalchemy.alchemy.Recipe;
 import io.github.yanney.cobblemonalchemy.alchemy.RecipeBook;
 import io.github.yanney.cobblemonalchemy.alchemy.Workshop;
 import io.github.yanney.cobblemonalchemy.alchemy.Workshop.Kind;
@@ -21,6 +22,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+
+import java.util.List;
 
 /** L'atelier sur un vrai serveur : recettes contre le vrai Cobblemon, apparition, évolution, coût, scan. */
 public class WorkshopGameTest implements FabricGameTest {
@@ -66,6 +69,7 @@ public class WorkshopGameTest implements FabricGameTest {
                 e -> e.getPokemon().getSpecies().getResourceIdentifier().getPath().equals("magmar")); // un sauvage peut passer par là
         helper.assertTrue(spawned.size() == 1, "Pokémon apparus : " + spawned.size());
         Pokemon magmar = spawned.get(0).getPokemon();
+        helper.assertTrue(Recipe.of(magmar).equals(List.of("volcan")), "recette de Magmar : " + Recipe.of(magmar));
         helper.assertTrue(CreatedPokemon.canCapture(magmar, maker), "le créateur peut le capturer");
         helper.assertTrue(!CreatedPokemon.canCapture(magmar, rival), "le rival doit attendre");
         CaptureContext missed = new CaptureContext(1, false, false);
@@ -94,11 +98,13 @@ public class WorkshopGameTest implements FabricGameTest {
         helper.assertTrue(Workshop.combine(p, key(a), key(eevee)).kind() == Kind.NOTHING, "espèces différentes");
         helper.assertTrue(Workshop.combine(p, key(a), key(b)).kind() == Kind.EVOLUTION, "deux Salamèche évoluent");
         helper.assertTrue(name(a).equals("charmeleon"), "attendu Reptincel, obtenu " + name(a));
+        helper.assertTrue(Recipe.of(a).equals(List.of(Recipe.TWIN)), "recette de Reptincel : " + Recipe.of(a));
         int size = 0;
         for (Pokemon ignored : party) size++;
         helper.assertTrue(size == 2, "le second Salamèche doit disparaître");
         helper.assertTrue(Workshop.combine(p, "eau", key(eevee)).kind() == Kind.EVOLUTION, "Évoli + Eau");
         helper.assertTrue(name(eevee).equals("vaporeon"), "attendu Aquali, obtenu " + name(eevee));
+        helper.assertTrue(Recipe.of(eevee).equals(List.of("eau")), "recette d'Aquali : " + Recipe.of(eevee));
         Pokemon rat = add(p, "rattata");
         Workshop.discover(p, "foudre");
         Workshop.combine(p, key(rat), "foudre");

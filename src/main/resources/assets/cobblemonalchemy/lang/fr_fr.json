@@ -118,5 +118,7 @@
   "hint.cobblemonalchemy.owner": "Il est à %s",
   "hint.cobblemonalchemy.desc": "Fabrique le même pour l'annuler.",
   "hint.cobblemonalchemy.chat": "Indice : %s a ce Pokémon. Fabrique le même pour l'annuler !",
-  "hint.cobblemonalchemy.none": "Pas d'indice : aucun Pokémon adverse à annuler pour l'instant."
+  "hint.cobblemonalchemy.none": "Pas d'indice : aucun Pokémon adverse à annuler pour l'instant.",
+  "scene.cobblemonalchemy.wins": "%s gagne !",
+  "notice.cobblemonalchemy.next": "Combat suivant"
 }

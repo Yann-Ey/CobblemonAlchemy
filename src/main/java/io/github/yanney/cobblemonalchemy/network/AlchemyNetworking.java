@@ -16,6 +16,8 @@ public final class AlchemyNetworking {
         PayloadTypeRegistry.playS2C().register(WorkshopPayload.TYPE, WorkshopPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(CancelPayload.TYPE, CancelPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(HintPayload.TYPE, HintPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(ScenePayload.TYPE, ScenePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(NoticePayload.TYPE, NoticePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(StartGamePayload.TYPE, StartGamePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(WorkshopActionPayload.TYPE, WorkshopActionPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(StartGamePayload.TYPE, (payload, context) -> {

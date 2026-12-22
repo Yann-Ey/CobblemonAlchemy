@@ -7,6 +7,7 @@ import io.github.yanney.cobblemonalchemy.CobblemonAlchemy;
 import io.github.yanney.cobblemonalchemy.config.AlchemyConfig;
 import io.github.yanney.cobblemonalchemy.alchemy.Workshop;
 import io.github.yanney.cobblemonalchemy.network.HudPayload;
+import io.github.yanney.cobblemonalchemy.network.NoticePayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -77,7 +78,7 @@ public final class GameManager {
             if (cfg.giveKit) giveKit(p, cfg);
             p.giveExperienceLevels(cfg.startLevels);
             Component sub = Component.translatable("game.cobblemonalchemy.start.subtitle", minutes);
-            title(p, Component.translatable("game.cobblemonalchemy.start.title").withStyle(ChatFormatting.LIGHT_PURPLE), sub);
+            Show.sign(p, Component.translatable("game.cobblemonalchemy.start.title").withStyle(ChatFormatting.LIGHT_PURPLE), sub);
             p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 1f, 1f);
             p.sendSystemMessage(Component.translatable("game.cobblemonalchemy.start.keys", key("workshop"), key("scan"), key("hud"))
                     .withStyle(ChatFormatting.GRAY));
@@ -138,8 +139,8 @@ public final class GameManager {
             long s = ticksLeft / 20;
             if (s == 600 || s == 300 || s == 60) {
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-                    title(p, Component.literal(""), Component.translatable("game.cobblemonalchemy.warning", s / 60)
-                            .withStyle(ChatFormatting.YELLOW));
+                    Component warning = Component.translatable("game.cobblemonalchemy.warning", s / 60);
+                    Show.notice(p, NoticePayload.STAR, null, warning, warning.copy().withStyle(ChatFormatting.YELLOW));
                     p.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.MASTER, 1f, 1f);
                 }
             }
@@ -149,8 +150,7 @@ public final class GameManager {
             }
             if (s > 0 && s <= countdown) {
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-                    countdownTitle(p, Component.literal(String.valueOf(s)).withStyle(ChatFormatting.RED),
-                            Component.translatable("game.cobblemonalchemy.arena.countdown", s).withStyle(ChatFormatting.GOLD));
+                    Show.count(p, (int) s, Component.translatable("game.cobblemonalchemy.arena.countdown", s).withStyle(ChatFormatting.GOLD));
                     p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.MASTER, 1f,
                             0.5f + Math.min(10, s) * 0.1f);
                 }
@@ -235,7 +235,7 @@ public final class GameManager {
             p.teleportTo(arena, x, y, z, yaw, 0f);
             p.setYHeadRot(yaw);
             p.fallDistance = 0;
-            title(p, Component.translatable("game.cobblemonalchemy.arena.title").withStyle(ChatFormatting.RED),
+            Show.sign(p, Component.translatable("game.cobblemonalchemy.arena.title").withStyle(ChatFormatting.RED),
                     Component.translatable("game.cobblemonalchemy.arena.subtitle", cfg.arenaLevel));
             p.playNotifySound(SoundEvents.RAID_HORN.value(), SoundSource.MASTER, 1f, 1f);
             i++;
@@ -284,13 +284,8 @@ public final class GameManager {
         }
     }
 
-    private static void countdownTitle(ServerPlayer p, Component title, Component subtitle) {
-        p.connection.send(new ClientboundSetTitlesAnimationPacket(0, 25, 5));
-        p.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
-        p.connection.send(new ClientboundSetTitleTextPacket(title));
-    }
-
-    public static void title(ServerPlayer p, Component title, Component subtitle) {
+    /** Titre de Minecraft, pour un client sans le mod (sinon voir {@link Show}). */
+    static void title(ServerPlayer p, Component title, Component subtitle) {
         p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 15));
         p.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
         p.connection.send(new ClientboundSetTitleTextPacket(title));

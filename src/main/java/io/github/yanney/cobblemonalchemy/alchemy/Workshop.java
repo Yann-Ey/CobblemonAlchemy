@@ -151,7 +151,7 @@ public final class Workshop {
         if (Cancellation.isBurned(species)) return Result.refused(BURNED);
         int rarity = CreatedPokemon.rarity(species);
         if (!pay(player, CreatedPokemon.cost(rarity))) return Result.refused("workshop.cobblemonalchemy.no_xp");
-        CreatedPokemon.spawn(player, species);
+        Recipe.add(CreatedPokemon.spawn(player, species).getPokemon(), element);
         GameStats.pokemonCreated(player);
         return new Result(Kind.POKEMON, species.getResourceIdentifier().toString(), rarity, "");
     }
@@ -182,6 +182,7 @@ public final class Workshop {
             recall(used);
             party.remove(used);
             change(keep, target);
+            Recipe.add(keep, Recipe.TWIN);
             return new Result(Kind.EVOLUTION, target.getResourceIdentifier().toString(), rarity, "");
         }
         return Result.refused(burned ? BURNED : "workshop.cobblemonalchemy.no_evolution");
@@ -200,6 +201,7 @@ public final class Workshop {
         int rarity = CreatedPokemon.rarity(target);
         if (!pay(player, CreatedPokemon.cost(rarity))) return Result.refused("workshop.cobblemonalchemy.no_xp");
         change(pokemon, target);
+        Recipe.add(pokemon, element);
         return new Result(Kind.EVOLUTION, target.getResourceIdentifier().toString(), rarity, "");
     }
 

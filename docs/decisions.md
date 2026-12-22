@@ -8,6 +8,7 @@
 - 22/12/2026 : bois calme partout (Yann : « planches trop détaillées ») : lames de 16 pixels, presque unies, sans clous.
 - 22/12/2026 : menu en stand de fête foraine, repris du code commun de CobblemonShinyRace (`FairGui`, `FairButton`, `SetupScreen`).
 - 22/12/2026 : contour de la Poké Ball toujours blanc ; la rareté se lit dans la couleur du nom du Pokémon.
+- 22/12/2026 : écran de duel plein cadre, Panthéon du gagnant, notifications sans cadre (style commun à tous les mods, repris de CobblemonShinyRace).
 
 ## Choix par défaut de Claude (modifiables)
 - 5 éléments de départ, 60 min, 5 niveaux d'expérience offerts, pas de starter.
@@ -20,7 +21,9 @@
 - Indices : toutes les 10 minutes, chacun voit la silhouette d'un Pokémon adverse encore annulable (jamais celui sous cadenas). Elle reste épinglée dans l'atelier.
 - Un Pokémon fabriqué reste sur place jusqu'à sa capture (vu en jeu à deux : Magmar s'enfuyait à 26 blocs après une Ball ratée).
 - Le choix de starter de Cobblemon est coupé pendant la partie, sauf si l'option du menu l'offre.
+- Au Panthéon, la recette de chaque Pokémon s'affiche sous lui (`alchemy/Recipe`) : trois étapes au plus, notées sur le Pokémon lui-même. Rien pour un Pokémon attrapé hors de l'atelier.
+- Images des Pokémon : celles du pack de textures privé `fairground` s'il est installé, sinon les modèles 3D de Cobblemon. Jamais dans ce dépôt.
 - Paire sans recette : « Ça ne donne rien ». Les paires déjà essayées sont grisées.
 
 ## Pas encore fait
-Choix des 6 en 60 s, arbre de fin, légendaires de l'add-on Complete Cobblemon Collection, grand livre (150 éléments, 500 Pokémon).
+Choix des 6 en 60 s, légendaires de l'add-on Complete Cobblemon Collection, grand livre (150 éléments, 500 Pokémon).
