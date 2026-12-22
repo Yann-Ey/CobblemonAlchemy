@@ -1,1 +1,11 @@
-# CobblemonAlchemy
+# Cobblemon Alchemy
+
+On combine des éléments dans un atelier portable, façon Infinite Craft, pour fabriquer son équipe de Pokémon. Au bout du temps, combat final dans l'arène.
+
+- **G** : ouvrir l'atelier. Deux clics combinent deux éléments (Eau + Feu = Vapeur). Un élément + Poké Ball fait apparaître un Pokémon à attraper (Volcan + Poké Ball = Magmar).
+- **B** : scanner le bloc visé ou l'objet en main pour débloquer son élément.
+- Deux Pokémon identiques = évolution. Pokémon + élément = transformation (Évoli + Eau = Aquali).
+- `/alchemy menu` : réglages et lancement de la partie.
+
+Minecraft 1.21.1, Fabric, Cobblemon 1.8.4. Les recettes sont dans `src/main/resources/data/cobblemonalchemy/recipes.json`.
+Le stade n'est pas fourni : copier `arena.nbt` dans `config/cobblemonalchemy/arenas/` (celui du mod gambling est aussi lu).

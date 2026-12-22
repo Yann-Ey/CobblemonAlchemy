@@ -1,0 +1,619 @@
+{
+ "elements": {
+  "eau": {
+   "name": "Eau",
+   "icon": "minecraft:water_bucket",
+   "start": true,
+   "scan": [
+    "minecraft:water",
+    "minecraft:water_bucket"
+   ],
+   "pokemon": "poliwag"
+  },
+  "feu": {
+   "name": "Feu",
+   "icon": "minecraft:blaze_powder",
+   "start": true,
+   "scan": [
+    "minecraft:fire",
+    "minecraft:campfire",
+    "minecraft:torch"
+   ],
+   "pokemon": "vulpix"
+  },
+  "terre": {
+   "name": "Terre",
+   "icon": "minecraft:dirt",
+   "start": true,
+   "scan": [
+    "#minecraft:dirt"
+   ],
+   "pokemon": "diglett"
+  },
+  "vent": {
+   "name": "Vent",
+   "icon": "minecraft:feather",
+   "start": true,
+   "scan": [
+    "minecraft:feather"
+   ],
+   "pokemon": "pidgey"
+  },
+  "pokeball": {
+   "name": "Poké Ball",
+   "icon": "cobblemon:poke_ball",
+   "start": true
+  },
+  "vapeur": {
+   "name": "Vapeur",
+   "icon": "minecraft:white_stained_glass",
+   "pokemon": "torkoal"
+  },
+  "lave": {
+   "name": "Lave",
+   "icon": "minecraft:lava_bucket",
+   "scan": [
+    "minecraft:lava",
+    "minecraft:lava_bucket"
+   ],
+   "pokemon": "slugma"
+  },
+  "boue": {
+   "name": "Boue",
+   "icon": "minecraft:mud",
+   "scan": [
+    "minecraft:mud",
+    "minecraft:clay"
+   ],
+   "pokemon": "wooper"
+  },
+  "poussiere": {
+   "name": "Poussière",
+   "icon": "minecraft:gunpowder",
+   "scan": [
+    "minecraft:gravel"
+   ],
+   "pokemon": "sandshrew"
+  },
+  "glace": {
+   "name": "Glace",
+   "icon": "minecraft:ice",
+   "scan": [
+    "#minecraft:ice"
+   ],
+   "pokemon": "bergmite"
+  },
+  "fumee": {
+   "name": "Fumée",
+   "icon": "minecraft:gray_dye",
+   "pokemon": "koffing"
+  },
+  "pierre": {
+   "name": "Pierre",
+   "icon": "minecraft:stone",
+   "scan": [
+    "#minecraft:base_stone_overworld",
+    "minecraft:cobblestone"
+   ],
+   "pokemon": "geodude"
+  },
+  "nuage": {
+   "name": "Nuage",
+   "icon": "minecraft:white_wool",
+   "pokemon": "swablu"
+  },
+  "pluie": {
+   "name": "Pluie",
+   "icon": "minecraft:light_blue_dye",
+   "pokemon": "lotad"
+  },
+  "foudre": {
+   "name": "Foudre",
+   "icon": "minecraft:lightning_rod",
+   "scan": [
+    "minecraft:lightning_rod"
+   ],
+   "pokemon": "shinx"
+  },
+  "orage": {
+   "name": "Orage",
+   "icon": "minecraft:trident",
+   "pokemon": "electrike"
+  },
+  "neige": {
+   "name": "Neige",
+   "icon": "minecraft:snowball",
+   "scan": [
+    "minecraft:snow",
+    "minecraft:snow_block"
+   ],
+   "pokemon": "snover"
+  },
+  "mer": {
+   "name": "Mer",
+   "icon": "minecraft:heart_of_the_sea",
+   "scan": [
+    "minecraft:kelp",
+    "minecraft:seagrass",
+    "#minecraft:coral_blocks"
+   ],
+   "pokemon": "lapras"
+  },
+  "montagne": {
+   "name": "Montagne",
+   "icon": "minecraft:pointed_dripstone",
+   "scan": [
+    "minecraft:dripstone_block",
+    "minecraft:pointed_dripstone"
+   ],
+   "pokemon": "larvitar"
+  },
+  "tempete": {
+   "name": "Tempête",
+   "icon": "minecraft:wind_charge",
+   "pokemon": "wingull"
+  },
+  "soleil": {
+   "name": "Soleil",
+   "icon": "minecraft:sunflower",
+   "scan": [
+    "minecraft:sunflower"
+   ],
+   "pokemon": "larvesta"
+  },
+  "volcan": {
+   "name": "Volcan",
+   "icon": "minecraft:magma_block",
+   "scan": [
+    "minecraft:magma_block"
+   ],
+   "pokemon": "magmar"
+  },
+  "plante": {
+   "name": "Plante",
+   "icon": "minecraft:short_grass",
+   "scan": [
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:fern",
+    "#minecraft:crops"
+   ],
+   "pokemon": "oddish"
+  },
+  "foret": {
+   "name": "Forêt",
+   "icon": "minecraft:oak_sapling",
+   "scan": [
+    "#minecraft:logs",
+    "#minecraft:leaves"
+   ],
+   "pokemon": "phantump"
+  },
+  "fleur": {
+   "name": "Fleur",
+   "icon": "minecraft:poppy",
+   "scan": [
+    "#minecraft:small_flowers"
+   ],
+   "pokemon": "bulbasaur"
+  },
+  "insecte": {
+   "name": "Insecte",
+   "icon": "minecraft:honeycomb",
+   "scan": [
+    "minecraft:bee_nest",
+    "minecraft:cobweb"
+   ],
+   "pokemon": "scatterbug"
+  },
+  "champignon": {
+   "name": "Champignon",
+   "icon": "minecraft:red_mushroom",
+   "scan": [
+    "minecraft:red_mushroom",
+    "minecraft:brown_mushroom"
+   ],
+   "pokemon": "shroomish"
+  },
+  "poison": {
+   "name": "Poison",
+   "icon": "minecraft:poisonous_potato",
+   "pokemon": "grimer"
+  },
+  "sable": {
+   "name": "Sable",
+   "icon": "minecraft:sand",
+   "scan": [
+    "#minecraft:sand"
+   ],
+   "pokemon": "sandygast"
+  },
+  "metal": {
+   "name": "Métal",
+   "icon": "minecraft:iron_ingot",
+   "scan": [
+    "minecraft:iron_ore",
+    "minecraft:deepslate_iron_ore",
+    "minecraft:iron_ingot",
+    "minecraft:raw_iron"
+   ],
+   "pokemon": "aron"
+  },
+  "machine": {
+   "name": "Machine",
+   "icon": "minecraft:piston",
+   "scan": [
+    "minecraft:piston"
+   ],
+   "pokemon": "magnemite"
+  },
+  "ciel": {
+   "name": "Ciel",
+   "icon": "minecraft:light_blue_wool",
+   "pokemon": "starly"
+  },
+  "nuit": {
+   "name": "Nuit",
+   "icon": "minecraft:black_wool",
+   "pokemon": "hoothoot"
+  },
+  "lune": {
+   "name": "Lune",
+   "icon": "minecraft:end_stone",
+   "pokemon": "clefairy"
+  },
+  "etoile": {
+   "name": "Étoile",
+   "icon": "minecraft:nether_star",
+   "pokemon": "staryu"
+  },
+  "espace": {
+   "name": "Espace",
+   "icon": "minecraft:ender_eye",
+   "pokemon": "minior"
+  },
+  "fantome": {
+   "name": "Fantôme",
+   "icon": "minecraft:phantom_membrane",
+   "pokemon": "misdreavus"
+  },
+  "esprit": {
+   "name": "Esprit",
+   "icon": "minecraft:experience_bottle",
+   "pokemon": "abra"
+  },
+  "vie": {
+   "name": "Vie",
+   "icon": "minecraft:totem_of_undying",
+   "pokemon": "eevee"
+  },
+  "oeuf": {
+   "name": "Œuf",
+   "icon": "minecraft:egg",
+   "scan": [
+    "minecraft:egg"
+   ],
+   "pokemon": "exeggcute"
+  },
+  "dragon": {
+   "name": "Dragon",
+   "icon": "minecraft:dragon_breath",
+   "pokemon": "dratini"
+  },
+  "fossile": {
+   "name": "Fossile",
+   "icon": "minecraft:bone_block",
+   "scan": [
+    "minecraft:bone_block"
+   ],
+   "pokemon": "aerodactyl"
+  },
+  "fee": {
+   "name": "Fée",
+   "icon": "minecraft:pink_petals",
+   "pokemon": "togepi"
+  },
+  "poisson": {
+   "name": "Poisson",
+   "icon": "minecraft:cod",
+   "scan": [
+    "minecraft:cod",
+    "minecraft:salmon"
+   ],
+   "pokemon": "magikarp"
+  },
+  "salamandre": {
+   "name": "Salamandre",
+   "icon": "minecraft:fire_charge",
+   "pokemon": "charmander"
+  },
+  "tortue": {
+   "name": "Tortue",
+   "icon": "minecraft:turtle_scute",
+   "scan": [
+    "minecraft:turtle_egg"
+   ],
+   "pokemon": "squirtle"
+  },
+  "souris": {
+   "name": "Souris",
+   "icon": "minecraft:rabbit_hide",
+   "pokemon": "rattata"
+  },
+  "epee": {
+   "name": "Épée",
+   "icon": "minecraft:iron_sword",
+   "scan": [
+    "minecraft:iron_sword",
+    "minecraft:stone_sword"
+   ],
+   "pokemon": "honedge"
+  },
+  "amethyste": {
+   "name": "Améthyste",
+   "icon": "minecraft:amethyst_shard",
+   "scan_only": true,
+   "scan": [
+    "minecraft:amethyst_block",
+    "minecraft:budding_amethyst",
+    "minecraft:amethyst_cluster",
+    "minecraft:amethyst_shard"
+   ],
+   "pokemon": "sableye"
+  },
+  "obsidienne": {
+   "name": "Obsidienne",
+   "icon": "minecraft:obsidian",
+   "scan_only": true,
+   "scan": [
+    "minecraft:obsidian"
+   ],
+   "pokemon": "roggenrola"
+  },
+  "or": {
+   "name": "Or",
+   "icon": "minecraft:gold_ingot",
+   "scan_only": true,
+   "scan": [
+    "minecraft:gold_ore",
+    "minecraft:deepslate_gold_ore",
+    "minecraft:raw_gold",
+    "minecraft:gold_ingot"
+   ],
+   "pokemon": "gimmighoul"
+  },
+  "diamant": {
+   "name": "Diamant",
+   "icon": "minecraft:diamond",
+   "scan_only": true,
+   "scan": [
+    "minecraft:diamond_ore",
+    "minecraft:deepslate_diamond_ore",
+    "minecraft:diamond"
+   ],
+   "pokemon": "carbink"
+  },
+  "os": {
+   "name": "Os",
+   "icon": "minecraft:bone",
+   "scan_only": true,
+   "scan": [
+    "minecraft:bone"
+   ],
+   "pokemon": "cubone"
+  },
+  "redstone": {
+   "name": "Redstone",
+   "icon": "minecraft:redstone",
+   "scan_only": true,
+   "scan": [
+    "minecraft:redstone_ore",
+    "minecraft:deepslate_redstone_ore",
+    "minecraft:redstone"
+   ],
+   "pokemon": "voltorb"
+  },
+  "ozone": {
+   "name": "Ozone",
+   "icon": "minecraft:elytra",
+   "pokemon": "rayquaza"
+  },
+  "glacier": {
+   "name": "Glacier",
+   "icon": "minecraft:blue_ice",
+   "pokemon": "articuno"
+  },
+  "tonnerre": {
+   "name": "Tonnerre",
+   "icon": "minecraft:end_rod",
+   "pokemon": "zapdos"
+  },
+  "phenix": {
+   "name": "Phénix",
+   "icon": "minecraft:blaze_rod",
+   "pokemon": "moltres"
+  },
+  "arc_en_ciel": {
+   "name": "Arc-en-ciel",
+   "icon": "minecraft:brush",
+   "pokemon": "hooh"
+  },
+  "abysses": {
+   "name": "Abysses",
+   "icon": "minecraft:prismarine_shard",
+   "pokemon": "lugia"
+  },
+  "clone": {
+   "name": "Clone",
+   "icon": "minecraft:dragon_egg",
+   "pokemon": "mewtwo"
+  },
+  "gene": {
+   "name": "Gène",
+   "icon": "minecraft:pink_dye",
+   "pokemon": "mew"
+  },
+  "tresor": {
+   "name": "Trésor",
+   "icon": "minecraft:chest",
+   "scan": [
+    "minecraft:chest"
+   ],
+   "pokemon": "meowth"
+  }
+ },
+ "recipes": [
+  "eau+feu=vapeur",
+  "terre+feu=lave",
+  "eau+terre=boue",
+  "terre+vent=poussiere",
+  "eau+vent=glace",
+  "feu+vent=fumee",
+  "eau+lave=pierre",
+  "vapeur+vent=nuage",
+  "eau+nuage=pluie",
+  "eau+vapeur=nuage",
+  "feu+nuage=foudre",
+  "nuage+nuage=orage",
+  "foudre+pluie=orage",
+  "foudre+nuage=orage",
+  "glace+nuage=neige",
+  "glace+vent=neige",
+  "glace+pluie=neige",
+  "glace+feu=eau",
+  "neige+feu=eau",
+  "eau+eau=mer",
+  "pluie+pluie=mer",
+  "terre+terre=montagne",
+  "pierre+pierre=montagne",
+  "pierre+terre=montagne",
+  "vent+vent=tempete",
+  "vent+orage=tempete",
+  "feu+feu=soleil",
+  "feu+ciel=soleil",
+  "terre+lave=volcan",
+  "montagne+feu=volcan",
+  "montagne+lave=volcan",
+  "pluie+terre=plante",
+  "eau+boue=plante",
+  "soleil+boue=plante",
+  "plante+plante=foret",
+  "plante+terre=foret",
+  "plante+soleil=fleur",
+  "plante+pluie=fleur",
+  "fleur+vent=insecte",
+  "plante+vie=insecte",
+  "fleur+vie=insecte",
+  "plante+boue=champignon",
+  "foret+pluie=champignon",
+  "foret+nuit=champignon",
+  "champignon+fumee=poison",
+  "champignon+feu=poison",
+  "fumee+boue=poison",
+  "fumee+eau=pluie",
+  "pierre+vent=sable",
+  "poussiere+pierre=sable",
+  "mer+terre=sable",
+  "mer+vent=tempete",
+  "mer+pierre=sable",
+  "pierre+feu=metal",
+  "montagne+pierre=metal",
+  "metal+foudre=machine",
+  "metal+vapeur=machine",
+  "metal+feu=epee",
+  "metal+pierre=epee",
+  "nuage+vent=ciel",
+  "nuage+soleil=ciel",
+  "soleil+vent=ciel",
+  "montagne+vent=ciel",
+  "montagne+nuage=ciel",
+  "ciel+fumee=nuit",
+  "soleil+fumee=nuit",
+  "nuit+pierre=lune",
+  "nuit+soleil=lune",
+  "nuit+terre=lune",
+  "nuit+feu=etoile",
+  "lune+feu=etoile",
+  "etoile+ciel=espace",
+  "etoile+etoile=espace",
+  "nuit+nuit=espace",
+  "lune+etoile=espace",
+  "nuit+vent=fantome",
+  "nuit+vie=fantome",
+  "nuit+fumee=fantome",
+  "fantome+soleil=esprit",
+  "fantome+vie=esprit",
+  "vie+ciel=esprit",
+  "foudre+plante=vie",
+  "foudre+boue=vie",
+  "foudre+mer=vie",
+  "vie+pierre=oeuf",
+  "vie+vie=oeuf",
+  "oeuf+feu=dragon",
+  "oeuf+volcan=dragon",
+  "oeuf+orage=dragon",
+  "vie+montagne=fossile",
+  "os+pierre=fossile",
+  "os+terre=fossile",
+  "fleur+lune=fee",
+  "fleur+esprit=fee",
+  "fleur+etoile=fee",
+  "vie+eau=poisson",
+  "vie+mer=poisson",
+  "vie+feu=salamandre",
+  "vie+volcan=salamandre",
+  "poisson+terre=tortue",
+  "oeuf+eau=tortue",
+  "oeuf+mer=tortue",
+  "vie+terre=souris",
+  "vie+sable=souris",
+  "os+nuit=fantome",
+  "redstone+metal=machine",
+  "ciel+amethyste=ozone",
+  "dragon+amethyste=ozone",
+  "glace+diamant=glacier",
+  "neige+diamant=glacier",
+  "orage+or=tonnerre",
+  "foudre+or=tonnerre",
+  "volcan+obsidienne=phenix",
+  "feu+obsidienne=phenix",
+  "pluie+or=arc_en_ciel",
+  "ciel+or=arc_en_ciel",
+  "mer+obsidienne=abysses",
+  "tempete+obsidienne=abysses",
+  "gene+machine=clone",
+  "gene+redstone=clone",
+  "vie+amethyste=gene",
+  "esprit+amethyste=gene",
+  "or+pierre=tresor",
+  "or+mer=tresor",
+  "or+or=tresor",
+  "or+diamant=tresor"
+ ],
+ "transforms": [
+  "eevee+eau=vaporeon",
+  "eevee+feu=flareon",
+  "eevee+foudre=jolteon",
+  "eevee+glace=glaceon",
+  "eevee+plante=leafeon",
+  "eevee+nuit=umbreon",
+  "eevee+soleil=espeon",
+  "eevee+fee=sylveon",
+  "rattata+foudre=pikachu",
+  "wooper+poison=clodsire",
+  "magikarp+tempete=gyarados",
+  "dratini+tempete=dragonite",
+  "charmander+volcan=charizard",
+  "squirtle+mer=blastoise",
+  "bulbasaur+foret=venusaur",
+  "larvitar+tempete=tyranitar",
+  "staryu+espace=starmie",
+  "misdreavus+nuit=mismagius",
+  "magnemite+orage=magnezone",
+  "aron+montagne=aggron",
+  "honedge+esprit=aegislash",
+  "geodude+metal=golem",
+  "vulpix+soleil=ninetales",
+  "gimmighoul+tresor=gholdengo"
+ ]
+}

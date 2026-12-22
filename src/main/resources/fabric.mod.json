@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "cobblemonalchemy",
+  "version": "${version}",
+  "name": "Cobblemon Alchemy",
+  "description": "Combine des éléments dans un atelier portable pour fabriquer ton équipe de Pokémon, puis combat final dans l'arène.",
+  "authors": [
+    "Yann-Ey"
+  ],
+  "contact": {
+    "sources": "https://github.com/Yann-Ey/CobblemonAlchemy"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.yanney.cobblemonalchemy.CobblemonAlchemy"
+    ],
+    "client": [
+      "io.github.yanney.cobblemonalchemy.client.CobblemonAlchemyClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "cobblemon": ">=1.8.2"
+  },
+  "recommends": {
+    "mega_showdown": "*"
+  }
+}
