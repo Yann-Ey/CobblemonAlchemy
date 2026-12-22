@@ -49,6 +49,8 @@ final class WorkshopScreen extends Screen {
     private static final int TOUCH = 17, MAX_TOKENS = 14;
     /** Durée du suspense (couleur de la rareté, puis le Pokémon) et délai avant de rendre la main au joueur. */
     private static final int SUSPENSE = 16, CLOSE_AFTER = 55;
+    /** Recul de l'ombre d'un Pokémon, pour que le modèle passe toujours devant. */
+    private static final int SHADOW_DEPTH = 100, SMALL_SHADOW_DEPTH = 20;
     private static final int[] RARITY_COLORS = {0xFF7FD88C, 0xFF6FB0FF, 0xFFD58BFF};
     private static final int CREAM = 0xFFF4E2BE, FADED = 0xFFB79A72, BRASS = 0xFFFFD27A, RED = 0xFFFF8A70;
     private static final Workshop.Kind[] KINDS = Workshop.Kind.values();
@@ -432,6 +434,15 @@ final class WorkshopScreen extends Screen {
     private boolean model(ModelWidget model, GuiGraphics g, int x, int y, float time, float partialTick) {
         g.pose().pushPose();
         g.pose().translate(-left, -top, 0);
+        // Sa silhouette en noir, décalée derrière lui : il se détache du bois et de la Poké Ball peinte.
+        boolean big = model != null && model.getWidth() > 30;
+        int offset = big ? 3 : 1;
+        g.pose().pushPose();
+        g.pose().translate(0, 0, big ? -SHADOW_DEPTH : -SMALL_SHADOW_DEPTH);
+        g.setColor(0, 0, 0, 0.55f);
+        PokemonModels.draw(model, g, left + x + offset, top + y + offset, time, partialTick);
+        g.setColor(1, 1, 1, 1);
+        g.pose().popPose();
         boolean drawn = PokemonModels.draw(model, g, left + x, top + y, time, partialTick);
         g.pose().popPose();
         return drawn;

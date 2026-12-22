@@ -182,11 +182,15 @@ def recess(img, x0, y0, w, h):
 def socket(img, x0, y0):
     """Emplacement d'une Poké Ball, comme sur la machine de soin du Centre Pokémon."""
     recess(img, x0, y0, 18, 18)
+    # Fond plus clair que les cases du tiroir : l'ombre des Pokémon doit s'y voir.
+    for y in range(1, 17):
+        for x in range(1, 17):
+            paint(img, x0 + x, y0 + y, (92, 64, 41))
     for y in range(12):
         for x in range(12):
             d = ((x - 5.5) ** 2 + (y - 5.5) ** 2) ** .5
             if 5 < d <= 6.2 or (y == 6 and d < 5) or d < 1.6:
-                paint(img, x0 + 3 + x, y0 + 3 + y, (66, 44, 28))
+                paint(img, x0 + 3 + x, y0 + 3 + y, (70, 47, 29))
 
 
 def corner():
