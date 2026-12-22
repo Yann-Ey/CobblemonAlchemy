@@ -4,6 +4,7 @@
   "version": "${version}",
   "name": "Cobblemon Alchemy",
   "description": "Combine des éléments dans un atelier portable pour fabriquer ton équipe de Pokémon, puis combat final dans l'arène.",
+  "icon": "assets/cobblemonalchemy/icon.png",
   "authors": [
     "Yann-Ey"
   ],
