@@ -20,6 +20,12 @@
       "io.github.yanney.cobblemonalchemy.client.CobblemonAlchemyClient"
     ]
   },
+  "mixins": [
+    {
+      "config": "cobblemonalchemy.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.1",
@@ -28,6 +34,7 @@
     "cobblemon": ">=1.8.2"
   },
   "recommends": {
-    "mega_showdown": "*"
+    "mega_showdown": "*",
+    "modccc": "*"
   }
 }

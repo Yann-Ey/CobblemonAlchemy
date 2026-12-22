@@ -28,8 +28,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.UUID;
 
 /**
  * Une partie : kit, atelier, chrono en barre de boss, puis téléportation dans
@@ -156,6 +158,7 @@ public final class GameManager {
         SavedGame.clear();
         if (running) sendHud(server, HudPayload.stopped());
         ArenaBattles.reset();
+        TeamChoice.reset();
         Cancellation.reset();
         Hints.reset();
         StarterPrompt.restore(server);
@@ -244,10 +247,11 @@ public final class GameManager {
         SavedGame.remember(server);
     }
 
-    /** Fin du temps : arène, niveau commun, combat final. */
+    /** Fin du temps : arène, niveau commun, choix des équipes, combat final. */
     public static void endPhase(MinecraftServer server) {
         if (running) Cancellation.check(server, true);
         GameStats.announce(server);
+        Map<UUID, List<Pokemon>> candidates = TeamChoice.candidates(server);
         boolean prepared = arenaPrepared;
         stop(server, false);
         AlchemyConfig.GameSettings cfg = AlchemyConfig.get().game;
@@ -297,7 +301,7 @@ public final class GameManager {
             p.playNotifySound(SoundEvents.RAID_HORN.value(), SoundSource.MASTER, 1f, 1f);
             i++;
         }
-        ArenaBattles.begin(server);
+        TeamChoice.begin(server, candidates);
     }
 
     private static int surface(ServerLevel level, double x, double z) {

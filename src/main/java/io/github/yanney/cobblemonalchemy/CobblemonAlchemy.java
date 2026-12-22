@@ -7,6 +7,7 @@ import io.github.yanney.cobblemonalchemy.config.AlchemyConfig;
 import io.github.yanney.cobblemonalchemy.game.ArenaBattles;
 import io.github.yanney.cobblemonalchemy.game.ArenaStructure;
 import io.github.yanney.cobblemonalchemy.game.GameManager;
+import io.github.yanney.cobblemonalchemy.game.TeamChoice;
 import io.github.yanney.cobblemonalchemy.network.AlchemyNetworking;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -40,6 +41,7 @@ public class CobblemonAlchemy implements ModInitializer {
             GameManager.tick(server);
             ArenaStructure.tickPaste(server);
             ArenaStructure.tickLights(server);
+            TeamChoice.tick(server);
             ArenaBattles.tick(server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(GameManager::restore);

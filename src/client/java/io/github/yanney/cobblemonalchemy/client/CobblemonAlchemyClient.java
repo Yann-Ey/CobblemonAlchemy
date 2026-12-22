@@ -1,7 +1,9 @@
 package io.github.yanney.cobblemonalchemy.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.yanney.cobblemonalchemy.CobblemonAlchemy;
 import io.github.yanney.cobblemonalchemy.network.CancelPayload;
+import io.github.yanney.cobblemonalchemy.network.ChoicePayload;
 import io.github.yanney.cobblemonalchemy.network.HintPayload;
 import io.github.yanney.cobblemonalchemy.network.HudPayload;
 import io.github.yanney.cobblemonalchemy.network.NoticePayload;
@@ -15,6 +17,9 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
@@ -31,6 +36,7 @@ public class CobblemonAlchemyClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         BattleKey.register();
+        fixAddonTextures();
         ClientPlayNetworking.registerGlobalReceiver(OpenSetupPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> context.client().setScreen(new SetupScreen(payload))));
         ClientPlayNetworking.registerGlobalReceiver(HudPayload.TYPE, (payload, context) ->
@@ -45,6 +51,8 @@ public class CobblemonAlchemyClient implements ClientModInitializer {
                 context.client().execute(() -> Scenes.play(payload)));
         ClientPlayNetworking.registerGlobalReceiver(NoticePayload.TYPE, (payload, context) ->
                 context.client().execute(() -> Notices.add(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(ChoicePayload.TYPE, (payload, context) ->
+                context.client().execute(() -> TeamScreen.onPayload(context.client(), payload)));
         KeyBindingHelper.registerKeyBinding(WORKSHOP_KEY);
         KeyBindingHelper.registerKeyBinding(SCAN_KEY);
         KeyBindingHelper.registerKeyBinding(HUD_KEY);
@@ -56,6 +64,14 @@ public class CobblemonAlchemyClient implements ClientModInitializer {
         });
         HudRenderCallback.EVENT.register(GameHud::render);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientGameState.disconnect());
+    }
+
+    /** Complete Cobblemon Collection 1.8.4 cherche les textures d'Arceus au mauvais endroit : il s'affichait en rose et noir. */
+    private static void fixAddonTextures() {
+        FabricLoader loader = FabricLoader.getInstance();
+        if (!loader.isModLoaded("modccc")) return;
+        loader.getModContainer(CobblemonAlchemy.MOD_ID).ifPresent(mod -> ResourceManagerHelper.registerBuiltinResourcePack(
+                CobblemonAlchemy.id("ccc_textures"), mod, ResourcePackActivationType.ALWAYS_ENABLED));
     }
 
     private static void request(Minecraft client, int action) {

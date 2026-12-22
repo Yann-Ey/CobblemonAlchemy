@@ -50,6 +50,7 @@ public final class GameSetup {
         // Arène
         o.add(new SetupOption("arena_level", "arena", "minecraft:experience_bottle", NUMBER, g.arenaLevel, 1, 100, 5));
         o.add(new SetupOption("heal", "arena", "minecraft:glistering_melon_slice", BOOL, b(g.healInArena), 0, 1, 1));
+        o.add(new SetupOption("choice", "arena", "cobblemon:pc", SECONDS, g.choiceSeconds, 0, 300, 10));
         o.add(new SetupOption("countdown", "arena", "minecraft:note_block", SECONDS, g.arenaCountdownSeconds, 0, 60, 5));
         o.add(new SetupOption("arena_structure", "arena", "minecraft:bricks", BOOL, b(g.useArenaStructure), 0, 1, 1));
         o.add(new SetupOption("auto_battle", "arena", "cobblemon:poke_ball", BOOL, b(g.autoBattle), 0, 1, 1));
@@ -85,6 +86,7 @@ public final class GameSetup {
             case "shiny_one_in" -> w.shinyOneIn = v;
             case "arena_level" -> g.arenaLevel = v;
             case "heal" -> g.healInArena = on;
+            case "choice" -> g.choiceSeconds = v;
             case "countdown" -> g.arenaCountdownSeconds = v;
             case "arena_structure" -> g.useArenaStructure = on;
             case "arena_lights" -> g.arenaLights = on;

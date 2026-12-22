@@ -123,5 +123,12 @@
   "hint.cobblemonalchemy.chat": "Indice : %s a ce Pokémon. Fabrique le même pour l'annuler !",
   "hint.cobblemonalchemy.none": "Pas d'indice : aucun Pokémon adverse à annuler pour l'instant.",
   "scene.cobblemonalchemy.wins": "%s gagne !",
-  "notice.cobblemonalchemy.next": "Combat suivant"
+  "notice.cobblemonalchemy.next": "Combat suivant",
+  "setup.cobblemonalchemy.opt.choice": "Choix des 6",
+  "setup.cobblemonalchemy.opt.choice.desc": "Temps pour choisir ses six Pokémon avant le combat final. À 0, l'équipe du moment se bat.",
+  "choice.cobblemonalchemy.title": "Ton équipe",
+  "choice.cobblemonalchemy.ready": "Prêt !",
+  "choice.cobblemonalchemy.waiting": "On attend les autres…",
+  "choice.cobblemonalchemy.pick": "Choisis 6 Pokémon. Le premier entre au combat.",
+  "choice.cobblemonalchemy.others": "Les autres choisissent leur équipe : %s s"
 }

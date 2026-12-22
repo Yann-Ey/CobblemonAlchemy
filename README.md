@@ -5,7 +5,8 @@ On combine des éléments dans un atelier portable, façon Infinite Craft, pour 
 - **G** : ouvrir l'atelier. On fait glisser un élément sur un autre, ou on clique sur les deux (Eau + Feu = Vapeur). Un élément + Poké Ball fait apparaître un Pokémon à attraper (Volcan + Poké Ball = Magmar).
 - **B** : scanner le bloc visé ou l'objet en main pour débloquer son élément.
 - Deux Pokémon identiques = évolution. Pokémon + élément = transformation (Évoli + Eau = Aquali).
+- Plus de six Pokémon à la fin : 60 secondes pour choisir les six qui se battent.
 - `/alchemy menu` : réglages et lancement de la partie.
 
-Minecraft 1.21.1, Fabric, Cobblemon 1.8.4. Les recettes sont dans `src/main/resources/data/cobblemonalchemy/recipes.json`.
+Minecraft 1.21.1, Fabric, Cobblemon 1.8.4. Pour Groudon, Dialga, Arceus et les autres légendaires absents de Cobblemon, ajouter Complete Cobblemon Collection 1.8.4 (facultatif). Les recettes sont dans `src/main/resources/data/cobblemonalchemy/recipes.json`.
 Le stade n'est pas fourni : copier `arena.nbt` dans `config/cobblemonalchemy/arenas/` (celui du mod gambling est aussi lu).

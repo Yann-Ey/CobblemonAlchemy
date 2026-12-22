@@ -80,6 +80,8 @@ public final class Workshop {
     public static void load(JsonElement saved) {
         STATES.clear();
         STATES.putAll(new Gson().fromJson(saved, new TypeToken<HashMap<UUID, State>>() {}));
+        // Éléments d'un add-on retiré depuis.
+        STATES.values().forEach(s -> s.found.retainAll(RecipeBook.get().ids()));
     }
 
     public static void reset() {
