@@ -9,6 +9,7 @@ import io.github.yanney.cobblemonalchemy.alchemy.Workshop;
 import io.github.yanney.cobblemonalchemy.network.HudPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -23,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.Map;
 import java.util.Random;
@@ -80,6 +82,7 @@ public final class GameManager {
             p.sendSystemMessage(Component.translatable("game.cobblemonalchemy.start.keys", key("workshop"), key("scan"), key("hud"))
                     .withStyle(ChatFormatting.GRAY));
             if (cfg.offerStarter) offerStarter(p);
+            else StarterPrompt.hide(p);
         }
         CobblemonAlchemy.LOGGER.info("Partie lancée pour {} min (graine {})", minutes, seed);
         warnIfArenaMissing(server);
@@ -103,6 +106,8 @@ public final class GameManager {
         if (running) sendHud(server, HudPayload.stopped());
         ArenaBattles.reset();
         Cancellation.reset();
+        Hints.reset();
+        StarterPrompt.restore(server);
         arenaPrepared = false;
         if (running && announce) {
             server.getPlayerList().broadcastSystemMessage(Component.translatable("game.cobblemonalchemy.stopped"), false);
@@ -129,6 +134,7 @@ public final class GameManager {
         ticksLeft--;
         if (ticksLeft % 20 == 0) {
             Cancellation.check(server, false);
+            Hints.tick(server, ticksLeft / 20);
             long s = ticksLeft / 20;
             if (s == 600 || s == 300 || s == 60) {
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) {
@@ -202,6 +208,15 @@ public final class GameManager {
             if (dim != null) arena = server.getLevel(ResourceKey.create(Registries.DIMENSION, dim));
         }
         ArenaStructure.reset();
+        // Sans stade, le combat se fait quand même, à la surface, au point d'apparition du monde.
+        boolean outside = arena == null;
+        if (outside) {
+            arena = server.overworld();
+            ax = arena.getSharedSpawnPos().getX() + 0.5;
+            az = arena.getSharedSpawnPos().getZ() + 0.5;
+            server.getPlayerList().broadcastSystemMessage(
+                    Component.translatable("game.cobblemonalchemy.arena.not_set").withStyle(ChatFormatting.GRAY), false);
+        }
         int i = 0;
         var players = server.getPlayerList().getPlayers();
         int count = players.size();
@@ -211,24 +226,27 @@ public final class GameManager {
             } catch (Exception e) {
                 CobblemonAlchemy.LOGGER.error("Niveau d'arène de l'équipe de {}", p.getName().getString(), e);
             }
-            if (arena != null) {
-                // En cercle de 5 blocs autour du point de l'arène, tournés vers le centre (face à face à 2).
-                double angle = count <= 1 ? 0 : (Math.PI * 2 * i / count);
-                double x = ax + Math.cos(angle) * (count <= 1 ? 0 : 5);
-                double z = az + Math.sin(angle) * (count <= 1 ? 0 : 5);
-                float yaw = count <= 1 ? p.getYRot() : (float) Math.toDegrees(Math.atan2(-(ax - x), az - z));
-                p.teleportTo(arena, x, ay, z, yaw, 0f);
-                p.setYHeadRot(yaw);
-                p.fallDistance = 0;
-            }
+            // En cercle de 5 blocs autour du point de l'arène, tournés vers le centre (face à face à 2).
+            double angle = count <= 1 ? 0 : (Math.PI * 2 * i / count);
+            double x = ax + Math.cos(angle) * (count <= 1 ? 0 : 5);
+            double z = az + Math.sin(angle) * (count <= 1 ? 0 : 5);
+            float yaw = count <= 1 ? p.getYRot() : (float) Math.toDegrees(Math.atan2(-(ax - x), az - z));
+            double y = outside ? surface(arena, x, z) : ay;
+            p.teleportTo(arena, x, y, z, yaw, 0f);
+            p.setYHeadRot(yaw);
+            p.fallDistance = 0;
             title(p, Component.translatable("game.cobblemonalchemy.arena.title").withStyle(ChatFormatting.RED),
                     Component.translatable("game.cobblemonalchemy.arena.subtitle", cfg.arenaLevel));
             p.playNotifySound(SoundEvents.RAID_HORN.value(), SoundSource.MASTER, 1f, 1f);
             i++;
         }
-        if (arena != null) ArenaBattles.begin(server);
-        else server.getPlayerList().broadcastSystemMessage(
-                Component.translatable("game.cobblemonalchemy.arena.not_set").withStyle(ChatFormatting.GRAY), false);
+        ArenaBattles.begin(server);
+    }
+
+    private static int surface(ServerLevel level, double x, double z) {
+        BlockPos pos = BlockPos.containing(x, 0, z);
+        level.getChunk(pos); // chargé avant de lire sa hauteur
+        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
     }
 
     public static void setPartyLevel(ServerPlayer player, int level, boolean heal) {

@@ -11,9 +11,11 @@ import com.cobblemon.mod.common.api.pokemon.PokemonSpecies;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.cobblemon.mod.common.pokemon.Species;
+import io.github.yanney.cobblemonalchemy.CobblemonAlchemy;
 import io.github.yanney.cobblemonalchemy.config.AlchemyConfig;
 import io.github.yanney.cobblemonalchemy.game.GameManager;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -23,6 +25,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -89,11 +95,20 @@ public final class CreatedPokemon {
         Vec3 back = player.position().subtract(at);
         entity.moveTo(at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(-back.x, back.z)), 0f);
         entity.setPersistenceRequired();
+        stay(entity, Attributes.MOVEMENT_SPEED);
+        stay(entity, Attributes.FLYING_SPEED);
         level.addFreshEntity(entity);
         level.sendParticles(rarity(species) == LEGENDARY ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.HAPPY_VILLAGER,
                 at.x, at.y + 0.8, at.z, 40, 0.6, 0.8, 0.6, 0.1);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.NEUTRAL, 0.8f, 1.4f);
         return entity;
+    }
+
+    /** Il attend sur place : payé en niveaux, il ne doit pas s'enfuir après une Poké Ball ratée. */
+    private static void stay(PokemonEntity entity, Holder<Attribute> speed) {
+        AttributeInstance attribute = entity.getAttribute(speed);
+        if (attribute != null) attribute.addPermanentModifier(new AttributeModifier(CobblemonAlchemy.id("stay"), -1,
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
 
     /** Trois blocs devant à l'horizontale, ou juste avant le mur s'il y en a un. */

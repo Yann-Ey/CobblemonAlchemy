@@ -62,7 +62,8 @@ public class WorkshopGameTest implements FabricGameTest {
         Workshop.Result made = Workshop.combine(maker, "volcan", "pokeball");
         helper.assertTrue(made.kind() == Kind.POKEMON && made.id().equals("cobblemon:magmar"), "volcan + Poké Ball = Magmar, pas " + made);
         helper.assertTrue(maker.experienceLevel == 10 - CreatedPokemon.cost(made.rarity()), "coût en niveaux");
-        var spawned = helper.getLevel().getEntitiesOfClass(PokemonEntity.class, maker.getBoundingBox().inflate(8));
+        var spawned = helper.getLevel().getEntitiesOfClass(PokemonEntity.class, maker.getBoundingBox().inflate(8),
+                e -> e.getPokemon().getSpecies().getResourceIdentifier().getPath().equals("magmar")); // un sauvage peut passer par là
         helper.assertTrue(spawned.size() == 1, "Pokémon apparus : " + spawned.size());
         Pokemon magmar = spawned.get(0).getPokemon();
         helper.assertTrue(CreatedPokemon.canCapture(magmar, maker), "le créateur peut le capturer");

@@ -69,6 +69,20 @@ public final class Cancellation {
         return List.of(storage.getParty(player), storage.getPC(player));
     }
 
+    /** Les Pokémon obtenus pendant la partie, équipe et PC, avec l'endroit où ils sont rangés. */
+    private static List<Owned> owned(ServerPlayer player) {
+        Set<UUID> before = ownedBefore(player);
+        List<Owned> list = new ArrayList<>();
+        for (PokemonStore<?> store : stores(player)) {
+            for (Pokemon p : store) if (!before.contains(p.getUuid())) list.add(new Owned(player, store, p));
+        }
+        return list;
+    }
+
+    public static List<Pokemon> madeDuringGame(ServerPlayer player) {
+        return owned(player).stream().map(Owned::pokemon).toList();
+    }
+
     public static boolean isBurned(Species species) {
         return BURNED.contains(species.getResourceIdentifier());
     }
@@ -94,12 +108,8 @@ public final class Cancellation {
         Map<ResourceLocation, List<Owned>> bySpecies = new LinkedHashMap<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (player.isSpectator()) continue;
-            Set<UUID> before = ownedBefore(player);
-            for (PokemonStore<?> store : stores(player)) {
-                for (Pokemon p : store) {
-                    if (before.contains(p.getUuid())) continue;
-                    bySpecies.computeIfAbsent(p.getSpecies().getResourceIdentifier(), k -> new ArrayList<>()).add(new Owned(player, store, p));
-                }
+            for (Owned o : owned(player)) {
+                bySpecies.computeIfAbsent(o.pokemon.getSpecies().getResourceIdentifier(), k -> new ArrayList<>()).add(o);
             }
         }
         bySpecies.forEach((species, all) -> {

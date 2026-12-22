@@ -17,7 +17,10 @@
 - Les huit badges de Kanto du rebord s'allument avec les éléments découverts.
 - Annulation : contrôlée chaque seconde, PC compris. Une espèce que deux joueurs possèdent disparaît partout et ne peut plus être refaite de la partie. Seule l'espèce exacte compte, et on attend la fin d'un combat en cours. Les Pokémon d'avant la partie ne sont jamais touchés ; l'objet tenu est rendu.
 - Cadenas : un seul Pokémon protégé par joueur, choix définitif. Le double de l'adversaire disparaît quand même. Si toute une équipe est annulée, l'autre joueur gagne sans combat.
+- Indices : toutes les 10 minutes, chacun voit la silhouette d'un Pokémon adverse encore annulable (jamais celui sous cadenas). Elle reste épinglée dans l'atelier.
+- Un Pokémon fabriqué reste sur place jusqu'à sa capture (vu en jeu à deux : Magmar s'enfuyait à 26 blocs après une Ball ratée).
+- Le choix de starter de Cobblemon est coupé pendant la partie, sauf si l'option du menu l'offre.
 - Paire sans recette : « Ça ne donne rien ». Les paires déjà essayées sont grisées.
 
 ## Pas encore fait
-Indices, choix des 6 en 60 s, arbre de fin, légendaires de l'add-on Complete Cobblemon Collection, grand livre (150 éléments, 500 Pokémon).
+Choix des 6 en 60 s, arbre de fin, légendaires de l'add-on Complete Cobblemon Collection, grand livre (150 éléments, 500 Pokémon).

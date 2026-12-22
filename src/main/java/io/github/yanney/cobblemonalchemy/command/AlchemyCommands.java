@@ -10,6 +10,7 @@ import io.github.yanney.cobblemonalchemy.config.AlchemyConfig;
 import io.github.yanney.cobblemonalchemy.game.ArenaStructure;
 import io.github.yanney.cobblemonalchemy.game.GameManager;
 import io.github.yanney.cobblemonalchemy.game.GameSetup;
+import io.github.yanney.cobblemonalchemy.game.Hints;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -131,6 +132,8 @@ public final class AlchemyCommands {
                                             ctx.getSource().sendSuccess(() -> Component.translatable("debug.cobblemonalchemy.element", e.name), false);
                                             return 1;
                                         })))
+                        // Envoie un indice à chacun sans attendre.
+                        .then(Commands.literal("hint").executes(ctx -> Hints.send(ctx.getSource().getServer())))
                         .then(Commands.literal("seed")
                                 .then(Commands.argument("graine", LongArgumentType.longArg()).executes(ctx -> {
                                     long seed = LongArgumentType.getLong(ctx, "graine");
