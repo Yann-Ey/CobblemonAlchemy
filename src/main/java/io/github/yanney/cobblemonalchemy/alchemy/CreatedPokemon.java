@@ -3,8 +3,10 @@ package io.github.yanney.cobblemonalchemy.alchemy;
 import com.cobblemon.mod.common.CobblemonEntities;
 import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
+import com.cobblemon.mod.common.api.events.pokeball.PokeBallCaptureCalculatedEvent;
 import com.cobblemon.mod.common.api.events.pokeball.ThrownPokeballHitEvent;
 import com.cobblemon.mod.common.api.events.pokemon.PokemonCapturedEvent;
+import com.cobblemon.mod.common.api.pokeball.catching.CaptureContext;
 import com.cobblemon.mod.common.api.pokemon.PokemonSpecies;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
@@ -20,6 +22,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -37,11 +40,15 @@ public final class CreatedPokemon {
     private static final String OWNER = "cobblemonalchemy_owner", UNTIL = "cobblemonalchemy_until";
     /** Distance d'apparition devant le joueur. */
     private static final double DISTANCE = 3;
+    /** Secousses d'une capture réussie dans Cobblemon. */
+    private static final int FULL_SHAKES = 4;
 
     private CreatedPokemon() {}
 
     public static void register() {
         CobblemonEvents.THROWN_POKEBALL_HIT.subscribe(Priority.NORMAL, (Consumer<ThrownPokeballHitEvent>) CreatedPokemon::onBallHit);
+        CobblemonEvents.POKE_BALL_CAPTURE_CALCULATED.subscribe(Priority.NORMAL, (Consumer<PokeBallCaptureCalculatedEvent>) e ->
+                e.setCaptureResult(helpMaker(e.getCaptureResult(), e.getPokemonEntity().getPokemon(), e.getThrower())));
         CobblemonEvents.POKEMON_CAPTURED.subscribe(Priority.NORMAL, (Consumer<PokemonCapturedEvent>) CreatedPokemon::onCaptured);
     }
 
@@ -114,6 +121,19 @@ public final class CreatedPokemon {
         long left = pokemon.getPersistentData().getLong(UNTIL) - player.getServer().overworld().getGameTime();
         player.displayClientMessage(Component.translatable("workshop.cobblemonalchemy.reserved", (left + 19) / 20)
                 .withStyle(ChatFormatting.RED), true);
+    }
+
+    /** Un raté du créateur est retenté avec la chance réglée ; pour les autres joueurs, la capture reste celle de Cobblemon. */
+    public static CaptureContext helpMaker(CaptureContext result, Pokemon pokemon, LivingEntity thrower) {
+        CompoundTag data = pokemon.getPersistentData();
+        if (result.isSuccessfulCapture() || !data.hasUUID(OWNER) || !data.getUUID(OWNER).equals(thrower.getUUID())) return result;
+        AlchemyConfig.WorkshopSettings w = AlchemyConfig.get().workshop;
+        int percent = switch (rarity(pokemon.getSpecies())) {
+            case LEGENDARY -> w.makerCatchLegendary;
+            case RARE -> w.makerCatchRare;
+            default -> w.makerCatchCommon;
+        };
+        return GameManager.random().nextInt(100) < percent ? new CaptureContext(FULL_SHAKES, true, false) : result;
     }
 
     /** Une fois capturé, le Pokémon n'est plus réservé ; les grosses captures sont annoncées à tous. */

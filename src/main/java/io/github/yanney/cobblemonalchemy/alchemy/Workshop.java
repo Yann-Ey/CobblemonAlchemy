@@ -278,7 +278,7 @@ public final class Workshop {
         }
         List<WorkshopPayload.Entry> team = new ArrayList<>();
         for (Pokemon p : Cobblemon.INSTANCE.getStorage().getParty(player)) {
-            team.add(new WorkshopPayload.Entry(POKEMON_PREFIX + p.getUuid(), p.getDisplayName(false).getString(),
+            team.add(new WorkshopPayload.Entry(POKEMON_PREFIX + p.getUuid(), p.getNickname() == null ? FrenchNames.of(p.getSpecies().getName()) : p.getNickname().getString(),
                     p.getSpecies().getResourceIdentifier().toString()));
         }
         AlchemyConfig.WorkshopSettings w = AlchemyConfig.get().workshop;

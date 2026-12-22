@@ -2,7 +2,7 @@
 
 On combine des éléments dans un atelier portable, façon Infinite Craft, pour fabriquer son équipe de Pokémon. Au bout du temps, combat final dans l'arène.
 
-- **G** : ouvrir l'atelier. Deux clics combinent deux éléments (Eau + Feu = Vapeur). Un élément + Poké Ball fait apparaître un Pokémon à attraper (Volcan + Poké Ball = Magmar).
+- **G** : ouvrir l'atelier. On fait glisser un élément sur un autre, ou on clique sur les deux (Eau + Feu = Vapeur). Un élément + Poké Ball fait apparaître un Pokémon à attraper (Volcan + Poké Ball = Magmar).
 - **B** : scanner le bloc visé ou l'objet en main pour débloquer son élément.
 - Deux Pokémon identiques = évolution. Pokémon + élément = transformation (Évoli + Eau = Aquali).
 - `/alchemy menu` : réglages et lancement de la partie.
