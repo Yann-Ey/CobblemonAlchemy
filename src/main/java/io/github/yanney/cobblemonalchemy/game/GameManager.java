@@ -18,12 +18,10 @@ import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Map;
@@ -35,9 +33,7 @@ import java.util.Random;
  */
 public final class GameManager {
     private static boolean running;
-    private static long totalTicks;
     private static long ticksLeft;
-    private static ServerBossEvent bar;
     private static boolean arenaPrepared;
     /** Hasard de la partie : graine tirée au lancement (fixable avec /alchemy debug seed pour rejouer). */
     private static Random random = new Random();
@@ -72,17 +68,16 @@ public final class GameManager {
         random = new Random(seed);
         Workshop.reset();
         running = true;
-        totalTicks = minutes * 60L * 20L;
-        ticksLeft = totalTicks;
+        ticksLeft = minutes * 60L * 20L;
         GameStats.reset();
-        bar = new ServerBossEvent(barName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            bar.addPlayer(p);
             if (cfg.giveKit) giveKit(p, cfg);
             p.giveExperienceLevels(cfg.startLevels);
             Component sub = Component.translatable("game.cobblemonalchemy.start.subtitle", minutes);
             title(p, Component.translatable("game.cobblemonalchemy.start.title").withStyle(ChatFormatting.LIGHT_PURPLE), sub);
             p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 1f, 1f);
+            p.sendSystemMessage(Component.translatable("game.cobblemonalchemy.start.keys", key("workshop"), key("scan"), key("hud"))
+                    .withStyle(ChatFormatting.GRAY));
             if (cfg.offerStarter) offerStarter(p);
         }
         CobblemonAlchemy.LOGGER.info("Partie lancée pour {} min (graine {})", minutes, seed);
@@ -104,10 +99,6 @@ public final class GameManager {
     }
 
     public static void stop(MinecraftServer server, boolean announce) {
-        if (bar != null) {
-            bar.removeAllPlayers();
-            bar = null;
-        }
         if (running) sendHud(server, HudPayload.stopped());
         ArenaBattles.reset();
         arenaPrepared = false;
@@ -116,10 +107,6 @@ public final class GameManager {
             GameStats.announce(server);
         }
         running = false;
-    }
-
-    public static void onJoin(ServerPlayer player) {
-        if (running && bar != null) bar.addPlayer(player);
     }
 
     /** Tableau de partie (petit HUD) : envoyé à tous une fois par seconde. */
@@ -139,8 +126,6 @@ public final class GameManager {
         tickHud(server);
         ticksLeft--;
         if (ticksLeft % 20 == 0) {
-            bar.setName(barName());
-            bar.setProgress(Math.max(0f, (float) ticksLeft / totalTicks));
             long s = ticksLeft / 20;
             if (s == 600 || s == 300 || s == 60) {
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) {
@@ -154,7 +139,6 @@ public final class GameManager {
                 arenaPrepared = ArenaStructure.start(server);
             }
             if (s > 0 && s <= countdown) {
-                bar.setColor(BossEvent.BossBarColor.RED);
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) {
                     countdownTitle(p, Component.literal(String.valueOf(s)).withStyle(ChatFormatting.RED),
                             Component.translatable("game.cobblemonalchemy.arena.countdown", s).withStyle(ChatFormatting.GOLD));
@@ -166,9 +150,9 @@ public final class GameManager {
         if (ticksLeft <= 0) endPhase(server);
     }
 
-    private static Component barName() {
-        long s = Math.max(0, ticksLeft / 20);
-        return Component.translatable("game.cobblemonalchemy.timer", String.format("%d:%02d", s / 60, s % 60));
+    /** Touche telle que le joueur l'a réglée. */
+    private static Component key(String name) {
+        return Component.keybind("key.cobblemonalchemy." + name).withStyle(ChatFormatting.YELLOW);
     }
 
     private static int countdownSeconds() {
@@ -190,10 +174,7 @@ public final class GameManager {
         }
         stop(server, false);
         running = true;
-        totalTicks = ticks;
         ticksLeft = ticks;
-        bar = new ServerBossEvent(barName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) bar.addPlayer(p);
     }
 
     /** Fin du temps : arène, niveau commun, combat final. */

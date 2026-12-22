@@ -22,9 +22,9 @@ TEAM = (74, 200)
 BADGES = (142, 3)
 OUT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/cobblemonalchemy/textures/gui/workshop.png"
 
-# Du plus sombre au plus clair, comme les planches du jeu : peu de couleurs, pas de dégradé.
-TABLE = ((62, 40, 24), (94, 63, 38), (108, 73, 44), (119, 82, 50), (134, 95, 60))
-RIM = ((38, 24, 14), (58, 37, 22), (67, 43, 25), (76, 50, 30), (92, 62, 38))
+# Joint, veine, fond, arête claire : quatre couleurs proches, le bois doit rester discret derrière les éléments.
+TABLE = ((74, 49, 30), (100, 68, 42), (108, 74, 46), (117, 82, 52))
+RIM = ((44, 28, 17), (62, 40, 24), (68, 44, 27), (76, 50, 31))
 IRON = ((30, 31, 36), (62, 64, 71), (86, 89, 97), (122, 126, 134), (168, 172, 180))
 INK, DARK = (32, 20, 13), (18, 11, 7)
 
@@ -105,23 +105,15 @@ def paint(img, x, y, color):
 
 
 def planks(tones, rng):
-    """Une tuile de planches : deux lames de 8 pixels, veines courtes, joint sombre, une coupe décalée par lame."""
-    tile = Image.new("RGBA", (T, T))
-    for board in range(2):
-        base = rng.choice((2, 2, 3))
-        cut = rng.choice((None, None, None, None, None, 3, 12))
-        for row in range(8):
-            y, x = board * 8 + row, 0
-            while x < T:
-                run = rng.randint(3, 8)
-                tone = base + rng.choice((0, 0, 0, -1, 1))
-                for i in range(x, min(T, x + run)):
-                    shade = 0 if row == 7 else 4 if row == 0 else max(1, min(4, tone))
-                    paint(tile, i, y, tones[0 if i == cut and row < 7 else shade])
-                x += run
-        if cut is not None:
-            for nail in (cut - 2, cut + 2):
-                paint(tile, nail, board * 8 + 3, tones[0])
+    """Une tuile de bois calme : une seule planche de 16 pixels, un joint sombre en bas, une ou deux veines à peine visibles."""
+    tile = Image.new("RGBA", (T, T), tones[2] + (255,))
+    for x in range(T):
+        paint(tile, x, 0, tones[3])
+        paint(tile, x, T - 1, tones[0])
+    for y in rng.sample((4, 7, 10, 12), rng.choice((0, 0, 1))):
+        start, length = rng.randint(0, 6), rng.randint(6, 10)
+        for x in range(start, start + length):
+            paint(tile, x, y, tones[1])
     return tile
 
 
@@ -153,10 +145,9 @@ def ball_part(x, y):
     return "top" if dy < 0 else "bottom"
 
 
-def ball(img, x0, y0, rng):
-    """Grande Poké Ball peinte sur le bois ; la peinture est usée, on voit les planches dessous."""
+def ball(img, x0, y0):
+    """Grande Poké Ball peinte sur le bois ; on devine les joints des planches dessous."""
     colors = {"top": (172, 44, 34), "bottom": (170, 152, 126), "button": (120, 102, 82)}
-    worn = {(rng.randrange(48), rng.randrange(48)) for _ in range(190)}
     for y in range(96):
         for x in range(96):
             part = ball_part(x, y)
@@ -165,7 +156,7 @@ def ball(img, x0, y0, rng):
             if part == "line":
                 edge = ball_part(max(0, x - 1), max(0, y - 1)) != "line"
                 paint(img, x0 + x, y0 + y, (92, 64, 40) if edge else DARK)
-            elif part == "button" or (x // 2, y // 2) not in worn:
+            else:
                 wood = img.getpixel((x0 + x, y0 + y))
                 light = sum(wood[:3]) / sum(TABLE[2])
                 paint(img, x0 + x, y0 + y, [min(255, int(c * (.45 + .55 * light))) for c in colors[part]])
@@ -213,6 +204,10 @@ def main():
             side = col in (0, COLS - 1) and 0 < row < ROWS - 1
             tile = rng.choice(rim_tiles if rim or col >= DRAWER_COL else table_tiles)
             sheet.paste(tile.rotate(90) if side else tile, (col * T, row * T))
+    # Une seule coupe par rangée de la table, décalée d'une rangée à l'autre.
+    for row, col in enumerate((5, 11, 3, 8, 13, 5, 10, 2, 12, 6, 4, 9, 13), start=1):
+        for y in range(T - 1):
+            paint(sheet, col * T, row * T + y, TABLE[0])
     w, h = COLS * T, ROWS * T
     # Le rebord dépasse : arête claire dehors, ombre portée sur la table.
     for x in range(w):
@@ -227,7 +222,7 @@ def main():
     for y in range(T, T + 3):
         for x in range(T, DRAWER_COL * T):
             paint(sheet, x, y, [int(c * .62) for c in sheet.getpixel((x, y))[:3]])
-    ball(sheet, *BALL, rng)
+    ball(sheet, *BALL)
     carve(sheet, PIKACHU, 26, 24)
     carve(sheet, UNOWN, 218, 178)
     for x, y in ((22, 176), (36, 186), (24, 200), (40, 210)):
