@@ -21,6 +21,7 @@ public class CancellationGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE, batch = "annulation")
     public void sharedSpeciesDisappearUnlessLocked(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
+        TestPlayers.clean(helper);
         ServerPlayer a = TestPlayers.join(helper, "Alice", 0), b = TestPlayers.join(helper, "Bob", 1);
         // Des Pokémon d'avant la partie : jamais touchés, même en double.
         give(a, "pikachu");

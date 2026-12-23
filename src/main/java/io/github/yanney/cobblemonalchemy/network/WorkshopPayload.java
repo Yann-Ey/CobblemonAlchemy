@@ -17,9 +17,10 @@ import java.util.List;
  * @param total    nombre d'éléments qui existent
  * @param costs    coût en niveaux d'un Pokémon commun, rare, légendaire
  * @param lock     Pokémon protégé par le cadenas, {@link #LOCK_FREE} s'il reste à poser, {@link #LOCK_OFF} s'il est coupé
+ * @param steal    joker de vol : StealJoker.OFF, READY ou ARMED
  */
 public record WorkshopPayload(List<Entry> elements, List<Entry> team, List<String> tried, int total, List<Integer> costs,
-                              String lock, Outcome outcome) implements CustomPacketPayload {
+                              String lock, int steal, Outcome outcome) implements CustomPacketPayload {
     public static final String LOCK_FREE = "", LOCK_OFF = "-";
 
     public record Entry(String id, String name, String icon) {
@@ -28,10 +29,11 @@ public record WorkshopPayload(List<Entry> elements, List<Entry> team, List<Strin
                 ByteBufCodecs.STRING_UTF8, Entry::icon, Entry::new);
     }
 
-    /** {@code kind} : ordinal de Workshop.Kind, -1 pour ouvrir l'atelier, -2 pour seulement le mettre à jour. */
+    /** {@code kind} : ordinal de Workshop.Kind, -1 pour ouvrir l'atelier, -2 pour seulement le mettre à jour, -3 pour le fermer. */
     public record Outcome(int kind, String id, String name, int rarity, String message) {
         public static final Outcome NONE = new Outcome(-1, "", "", 0, "");
         public static final Outcome REFRESH = new Outcome(-2, "", "", 0, "");
+        public static final Outcome CLOSE = new Outcome(-3, "", "", 0, "");
         public static final StreamCodec<RegistryFriendlyByteBuf, Outcome> CODEC = StreamCodec.composite(
                 ByteBufCodecs.INT, Outcome::kind, ByteBufCodecs.STRING_UTF8, Outcome::id, ByteBufCodecs.STRING_UTF8, Outcome::name,
                 ByteBufCodecs.VAR_INT, Outcome::rarity, ByteBufCodecs.STRING_UTF8, Outcome::message, Outcome::new);
@@ -51,9 +53,10 @@ public record WorkshopPayload(List<Entry> elements, List<Entry> team, List<Strin
         buf.writeVarInt(p.total);
         INTS.encode(buf, p.costs);
         buf.writeUtf(p.lock);
+        buf.writeVarInt(p.steal);
         Outcome.CODEC.encode(buf, p.outcome);
     }, buf -> new WorkshopPayload(ENTRIES.decode(buf), ENTRIES.decode(buf), STRINGS.decode(buf), buf.readVarInt(),
-            INTS.decode(buf), buf.readUtf(), Outcome.CODEC.decode(buf)));
+            INTS.decode(buf), buf.readUtf(), buf.readVarInt(), Outcome.CODEC.decode(buf)));
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

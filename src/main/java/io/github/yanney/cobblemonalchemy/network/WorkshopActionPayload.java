@@ -6,9 +6,12 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Client → serveur : ouvrir l'atelier, combiner deux ingrédients, scanner ce qu'on vise, ou poser le cadenas sur le Pokémon {@code a}. */
+/**
+ * Client → serveur : ouvrir l'atelier, combiner deux ingrédients, scanner ce qu'on vise, poser le cadenas sur le Pokémon {@code a},
+ * ou armer le joker de vol.
+ */
 public record WorkshopActionPayload(int action, String a, String b) implements CustomPacketPayload {
-    public static final int OPEN = 0, COMBINE = 1, SCAN = 2, LOCK = 3;
+    public static final int OPEN = 0, COMBINE = 1, SCAN = 2, LOCK = 3, STEAL = 4;
 
     public static final Type<WorkshopActionPayload> TYPE = new Type<>(CobblemonAlchemy.id("workshop_action"));
     public static final StreamCodec<RegistryFriendlyByteBuf, WorkshopActionPayload> CODEC = StreamCodec.composite(

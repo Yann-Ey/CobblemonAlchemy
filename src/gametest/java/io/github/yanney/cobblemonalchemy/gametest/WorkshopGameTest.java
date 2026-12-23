@@ -9,7 +9,6 @@ import io.github.yanney.cobblemonalchemy.alchemy.Recipe;
 import io.github.yanney.cobblemonalchemy.alchemy.RecipeBook;
 import io.github.yanney.cobblemonalchemy.alchemy.Workshop;
 import io.github.yanney.cobblemonalchemy.alchemy.Workshop.Kind;
-import io.github.yanney.cobblemonalchemy.config.AlchemyConfig;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -54,6 +53,7 @@ public class WorkshopGameTest implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE, batch = "atelier")
     public void elementPlusPokeBallSpawnsAReservedPokemon(GameTestHelper helper) {
+        TestPlayers.clean(helper);
         ServerPlayer maker = TestPlayers.join(helper, "Createur", 0), rival = TestPlayers.join(helper, "Rival", 1);
         helper.assertTrue(Workshop.combine(maker, "lave", "terre").kind() == Kind.REFUSED, "la lave n'est pas encore découverte");
         helper.assertTrue(Workshop.combine(maker, "terre", "feu").kind() == Kind.ELEMENT, "terre + feu = lave");
@@ -71,7 +71,7 @@ public class WorkshopGameTest implements FabricGameTest {
         Pokemon magmar = spawned.get(0).getPokemon();
         helper.assertTrue(Recipe.of(magmar).equals(List.of("volcan")), "recette de Magmar : " + Recipe.of(magmar));
         helper.assertTrue(CreatedPokemon.canCapture(magmar, maker), "le créateur peut le capturer");
-        helper.assertTrue(!CreatedPokemon.canCapture(magmar, rival), "le rival doit attendre");
+        helper.assertTrue(!CreatedPokemon.canCapture(magmar, rival), "le rival ne peut pas le prendre sans joker");
         CaptureContext missed = new CaptureContext(1, false, false);
         helper.assertTrue(CreatedPokemon.helpMaker(missed, magmar, rival) == missed, "le rival garde les chances de Cobblemon");
         spawned.get(0).discard();
@@ -79,17 +79,12 @@ public class WorkshopGameTest implements FabricGameTest {
         helper.assertTrue(CreatedPokemon.helpMaker(missed, common.getPokemon(), maker).isSuccessfulCapture(),
                 "le créateur attrape un Pokémon commun du premier coup");
         common.discard();
-        int saved = AlchemyConfig.get().workshop.claimSeconds;
-        AlchemyConfig.get().workshop.claimSeconds = 0;
-        PokemonEntity free = CreatedPokemon.spawn(maker, CreatedPokemon.species("eevee"));
-        AlchemyConfig.get().workshop.claimSeconds = saved;
-        helper.assertTrue(CreatedPokemon.canCapture(free.getPokemon(), rival), "après le délai, il est volable");
-        free.discard();
         finish(helper, maker, rival);
     }
 
     @GameTest(template = EMPTY_STRUCTURE, batch = "evolution")
     public void twinsEvolveAndElementsTransform(GameTestHelper helper) {
+        TestPlayers.clean(helper);
         ServerPlayer p = TestPlayers.join(helper, "Eleveur", 0);
         p.giveExperienceLevels(50);
         var party = Cobblemon.INSTANCE.getStorage().getParty(p);

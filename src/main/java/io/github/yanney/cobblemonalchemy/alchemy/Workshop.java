@@ -4,6 +4,7 @@ import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.pokemon.evolution.Evolution;
 import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
 import com.cobblemon.mod.common.battles.BattleRegistry;
+import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.cobblemon.mod.common.pokemon.Species;
 import com.google.gson.Gson;
@@ -14,6 +15,7 @@ import io.github.yanney.cobblemonalchemy.config.AlchemyConfig;
 import io.github.yanney.cobblemonalchemy.game.Cancellation;
 import io.github.yanney.cobblemonalchemy.game.GameManager;
 import io.github.yanney.cobblemonalchemy.game.GameStats;
+import io.github.yanney.cobblemonalchemy.game.StealJoker;
 import io.github.yanney.cobblemonalchemy.network.WorkshopPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -113,11 +115,23 @@ public final class Workshop {
         send(player, WorkshopPayload.Outcome.REFRESH);
     }
 
+    /** Ferme l'atelier s'il est ouvert : un duel de vol commence. */
+    public static void close(ServerPlayer player) {
+        send(player, WorkshopPayload.Outcome.CLOSE);
+    }
+
     /** Pose le cadenas sur un Pokémon de l'équipe : choix définitif. */
     public static void lock(ServerPlayer player, String who) {
         if (!allowed(player)) return;
         Pokemon pokemon = who.startsWith(POKEMON_PREFIX) ? pokemon(Cobblemon.INSTANCE.getStorage().getParty(player), who) : null;
         if (pokemon != null) Cancellation.lock(player, pokemon);
+        refresh(player);
+    }
+
+    /** Arme ou désarme le joker de vol. */
+    public static void steal(ServerPlayer player) {
+        if (!allowed(player)) return;
+        StealJoker.toggle(player);
         refresh(player);
     }
 
@@ -164,9 +178,12 @@ public final class Workshop {
         if (species == null) return Result.of(Kind.NOTHING, "");
         if (Cancellation.isBurned(species)) return Result.refused(BURNED);
         int rarity = CreatedPokemon.rarity(species);
-        if (!pay(player, CreatedPokemon.cost(rarity))) return Result.refused("workshop.cobblemonalchemy.no_xp");
-        Recipe.add(CreatedPokemon.spawn(player, species).getPokemon(), element);
+        int cost = CreatedPokemon.cost(rarity);
+        if (!pay(player, cost)) return Result.refused("workshop.cobblemonalchemy.no_xp");
+        PokemonEntity entity = CreatedPokemon.spawn(player, species);
+        Recipe.add(entity.getPokemon(), element);
         GameStats.pokemonCreated(player);
+        StealJoker.onCreated(player, entity, rarity, cost);
         return new Result(Kind.POKEMON, species.getResourceIdentifier().toString(), rarity, "");
     }
 
@@ -332,7 +349,7 @@ public final class Workshop {
                 : locked == null ? WorkshopPayload.LOCK_FREE : POKEMON_PREFIX + locked;
         ServerPlayNetworking.send(player, new WorkshopPayload(elements, team, List.copyOf(state.tried),
                 RecipeBook.get().ids().size(), List.of(w.costCommon, w.costRare, w.costLegendary),
-                lock, outcome));
+                lock, StealJoker.state(player), outcome));
     }
 
     private static String name(Result result) {

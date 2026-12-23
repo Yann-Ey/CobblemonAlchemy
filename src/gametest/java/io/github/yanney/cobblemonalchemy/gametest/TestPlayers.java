@@ -1,6 +1,7 @@
 package io.github.yanney.cobblemonalchemy.gametest;
 
 import com.mojang.authlib.GameProfile;
+import io.github.yanney.cobblemonalchemy.game.GameManager;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -13,11 +14,19 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
 import java.util.UUID;
 
 /** Joueurs simulés, connectés au serveur de test comme de vrais joueurs. */
 final class TestPlayers {
     private TestPlayers() {}
+
+    /** Un serveur propre, même si le test d'avant a échoué en laissant sa partie et ses joueurs. */
+    static void clean(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        GameManager.stop(server, false);
+        List.copyOf(server.getPlayerList().getPlayers()).forEach(TestPlayers::leave);
+    }
 
     static ServerPlayer join(GameTestHelper helper, String name, int index) {
         MinecraftServer server = helper.getLevel().getServer();

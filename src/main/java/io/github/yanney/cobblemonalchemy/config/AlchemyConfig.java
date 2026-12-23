@@ -42,6 +42,11 @@ public class AlchemyConfig {
         public boolean cancelDuplicates = true;
         /** Chaque joueur peut protéger un seul Pokémon de l'annulation. */
         public boolean padlock = true;
+        /** Un joker de vol par joueur ; sans lui, un Pokémon fabriqué n'est capturable que par son créateur. */
+        public boolean stealJoker = true;
+        /** Secondes pendant lesquelles personne ne peut capturer le Pokémon disputé, puis durée du duel. */
+        public int stealWaitSeconds = 6;
+        public int stealSeconds = 60;
         /** Minutes entre deux indices sur l'équipe adverse ; 0 : aucun. */
         public int hintMinutes = 10;
 
@@ -65,7 +70,7 @@ public class AlchemyConfig {
         public double arenaX, arenaY, arenaZ;
     }
 
-    /** L'atelier : Pokémon fabriqués, coût, réservation. */
+    /** L'atelier : Pokémon fabriqués, coût, capture. */
     public static class WorkshopSettings {
         /** Niveau des Pokémon qui sortent de l'atelier. */
         public int minLevel = 5;
@@ -76,8 +81,6 @@ public class AlchemyConfig {
         public int costLegendary = 8;
         /** Total des statistiques de base à partir duquel un Pokémon est « rare ». */
         public int rareStatTotal = 480;
-        /** Seul le créateur peut capturer son Pokémon pendant ce temps ; ensuite il est volable. */
-        public int claimSeconds = 60;
         /** Chance (en %) que chaque Ball du créateur réussisse, au moins : il a déjà payé son Pokémon en niveaux. */
         public int makerCatchCommon = 100;
         public int makerCatchRare = 75;
@@ -94,13 +97,14 @@ public class AlchemyConfig {
         game.arenaLevel = clamp(game.arenaLevel, 1, 100);
         game.choiceSeconds = clamp(game.choiceSeconds, 0, 300);
         game.hintMinutes = clamp(game.hintMinutes, 0, 60);
+        game.stealWaitSeconds = clamp(game.stealWaitSeconds, 0, 30);
+        game.stealSeconds = clamp(game.stealSeconds, 10, 300);
         game.startLevels = clamp(game.startLevels, 0, 100);
         workshop.minLevel = clamp(workshop.minLevel, 1, 100);
         workshop.maxLevel = clamp(workshop.maxLevel, workshop.minLevel, 100);
         workshop.costCommon = clamp(workshop.costCommon, 0, 100);
         workshop.costRare = clamp(workshop.costRare, 0, 100);
         workshop.costLegendary = clamp(workshop.costLegendary, 0, 100);
-        workshop.claimSeconds = clamp(workshop.claimSeconds, 0, 600);
         workshop.makerCatchCommon = clamp(workshop.makerCatchCommon, 0, 100);
         workshop.makerCatchRare = clamp(workshop.makerCatchRare, 0, 100);
         workshop.makerCatchLegendary = clamp(workshop.makerCatchLegendary, 0, 100);

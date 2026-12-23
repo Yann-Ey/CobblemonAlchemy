@@ -14,6 +14,7 @@ import com.cobblemon.mod.common.pokemon.Species;
 import io.github.yanney.cobblemonalchemy.CobblemonAlchemy;
 import io.github.yanney.cobblemonalchemy.config.AlchemyConfig;
 import io.github.yanney.cobblemonalchemy.game.GameManager;
+import io.github.yanney.cobblemonalchemy.game.StealJoker;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -38,12 +39,12 @@ import java.util.function.Consumer;
 
 /**
  * Pokémon sortis de l'atelier : apparition sauvage devant le joueur, rareté, et exclusivité de capture
- * (son créateur est le seul à pouvoir l'attraper pendant quelques secondes, ensuite il est volable).
+ * (son créateur est le seul à pouvoir l'attraper, sauf joker de vol : voir {@link StealJoker}).
  */
 public final class CreatedPokemon {
     public static final int COMMON = 0, RARE = 1, LEGENDARY = 2;
     private static final Set<String> LEGENDARY_LABELS = Set.of("legendary", "mythical", "ultra_beast", "paradox");
-    private static final String OWNER = "cobblemonalchemy_owner", UNTIL = "cobblemonalchemy_until";
+    private static final String OWNER = "cobblemonalchemy_owner";
     /** Distance d'apparition devant le joueur ; un légendaire est souvent géant, à 3 blocs on était dedans. */
     private static final double DISTANCE = 3, LEGENDARY_DISTANCE = 8;
     /** Secousses d'une capture réussie dans Cobblemon. */
@@ -80,7 +81,7 @@ public final class CreatedPokemon {
         };
     }
 
-    /** Fait apparaître le Pokémon devant le joueur, réservé à lui pendant le délai réglé. */
+    /** Fait apparaître le Pokémon devant le joueur, réservé à lui. */
     public static PokemonEntity spawn(ServerPlayer player, Species species) {
         AlchemyConfig.WorkshopSettings w = AlchemyConfig.get().workshop;
         ServerLevel level = player.serverLevel();
@@ -89,7 +90,6 @@ public final class CreatedPokemon {
         if (random.nextInt(w.shinyOneIn) == 0) pokemon.setShiny(true);
         CompoundTag data = pokemon.getPersistentData();
         data.putUUID(OWNER, player.getUUID());
-        data.putLong(UNTIL, level.getServer().overworld().getGameTime() + w.claimSeconds * 20L);
         Vec3 at = inFront(player, rarity(species) == LEGENDARY ? LEGENDARY_DISTANCE : DISTANCE);
         PokemonEntity entity = new PokemonEntity(level, pokemon, CobblemonEntities.POKEMON);
         Vec3 back = player.position().subtract(at);
@@ -123,9 +123,9 @@ public final class CreatedPokemon {
 
     /** Ce joueur peut-il capturer ce Pokémon maintenant ? */
     public static boolean canCapture(Pokemon pokemon, ServerPlayer player) {
+        if (StealJoker.contested(pokemon)) return StealJoker.canCapture(pokemon, player);
         CompoundTag data = pokemon.getPersistentData();
-        if (!data.hasUUID(OWNER) || data.getUUID(OWNER).equals(player.getUUID())) return true;
-        return player.getServer().overworld().getGameTime() >= data.getLong(UNTIL);
+        return !data.hasUUID(OWNER) || data.getUUID(OWNER).equals(player.getUUID());
     }
 
     private static void onBallHit(ThrownPokeballHitEvent event) {
@@ -133,15 +133,16 @@ public final class CreatedPokemon {
         Pokemon pokemon = event.getPokemon().getPokemon();
         if (canCapture(pokemon, player)) return;
         event.cancel();
-        long left = pokemon.getPersistentData().getLong(UNTIL) - player.getServer().overworld().getGameTime();
-        player.displayClientMessage(Component.translatable("workshop.cobblemonalchemy.reserved", (left + 19) / 20)
+        player.displayClientMessage(Component.translatable(StealJoker.takesPart(pokemon, player.getUUID())
+                        ? "steal.cobblemonalchemy.wait" : "workshop.cobblemonalchemy.reserved")
                 .withStyle(ChatFormatting.RED), true);
     }
 
-    /** Un raté du créateur est retenté avec la chance réglée ; pour les autres joueurs, la capture reste celle de Cobblemon. */
+    /** Un raté du créateur est retenté avec la chance réglée ; le voleur, pendant un duel, a les mêmes chances. */
     public static CaptureContext helpMaker(CaptureContext result, Pokemon pokemon, LivingEntity thrower) {
         CompoundTag data = pokemon.getPersistentData();
-        if (result.isSuccessfulCapture() || !data.hasUUID(OWNER) || !data.getUUID(OWNER).equals(thrower.getUUID())) return result;
+        boolean maker = data.hasUUID(OWNER) && data.getUUID(OWNER).equals(thrower.getUUID());
+        if (result.isSuccessfulCapture() || !maker && !StealJoker.takesPart(pokemon, thrower.getUUID())) return result;
         AlchemyConfig.WorkshopSettings w = AlchemyConfig.get().workshop;
         int percent = switch (rarity(pokemon.getSpecies())) {
             case LEGENDARY -> w.makerCatchLegendary;
@@ -155,7 +156,7 @@ public final class CreatedPokemon {
     private static void onCaptured(PokemonCapturedEvent event) {
         Pokemon pokemon = event.getPokemon();
         pokemon.getPersistentData().remove(OWNER);
-        pokemon.getPersistentData().remove(UNTIL);
+        StealJoker.onCaptured(pokemon, event.getPlayer());
         if (!GameManager.isRunning()) return;
         boolean legendary = rarity(pokemon.getSpecies()) == LEGENDARY;
         if (!legendary && !pokemon.getShiny()) return;

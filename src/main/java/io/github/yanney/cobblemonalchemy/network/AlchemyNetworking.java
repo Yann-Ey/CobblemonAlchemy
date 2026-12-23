@@ -39,6 +39,7 @@ public final class AlchemyNetworking {
                     case WorkshopActionPayload.COMBINE -> Workshop.handleCombine(player, payload.a(), payload.b());
                     case WorkshopActionPayload.SCAN -> Workshop.scan(player);
                     case WorkshopActionPayload.LOCK -> Workshop.lock(player, payload.a());
+                    case WorkshopActionPayload.STEAL -> Workshop.steal(player);
                     default -> {}
                 }
             });

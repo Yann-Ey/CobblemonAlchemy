@@ -128,6 +128,7 @@ public final class GameManager {
         state.add("workshop", Workshop.save());
         state.add("cancellation", Cancellation.save());
         state.add("hints", Hints.save());
+        state.add("steal", StealJoker.save());
         state.add("starter", StarterPrompt.save());
         state.add("stats", GameStats.save());
         SavedGame.write(server, state);
@@ -143,6 +144,7 @@ public final class GameManager {
         Workshop.load(state.get("workshop"));
         Cancellation.load(state.getAsJsonObject("cancellation"));
         Hints.load(state.get("hints"));
+        StealJoker.load(state.get("steal"));
         StarterPrompt.load(state.get("starter"));
         GameStats.load(state.get("stats"));
         running = true;
@@ -161,6 +163,7 @@ public final class GameManager {
         TeamChoice.reset();
         Cancellation.reset();
         Hints.reset();
+        StealJoker.reset(server);
         StarterPrompt.restore(server);
         arenaPrepared = false;
         ArenaStructure.cancelLoading();
@@ -192,6 +195,7 @@ public final class GameManager {
         }
         if (server.getTickCount() % SAVE_EVERY_TICKS == 0) save(server);
         ticksLeft--;
+        StealJoker.tick(server);
         if (ticksLeft % 20 == 0) {
             Cancellation.check(server, false);
             Hints.tick(server, ticksLeft / 20);
