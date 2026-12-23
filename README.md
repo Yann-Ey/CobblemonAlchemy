@@ -5,6 +5,7 @@ On combine des éléments dans un atelier portable, façon Infinite Craft, pour 
 - **G** : ouvrir l'atelier. On fait glisser un élément sur un autre, ou on clique sur les deux (Eau + Feu = Vapeur). Un élément + Poké Ball fait apparaître un Pokémon à attraper (Volcan + Poké Ball = Magmar).
 - **B** : scanner le bloc visé ou l'objet en main pour débloquer son élément.
 - Deux Pokémon identiques = évolution. Pokémon + élément = transformation (Évoli + Eau = Aquali).
+- Joker de vol, un par joueur : armé dans l'atelier, il emmène son joueur devant le prochain Pokémon rare ou légendaire de l'adversaire pour le lui disputer.
 - Plus de six Pokémon à la fin : 60 secondes pour choisir les six qui se battent.
 - `/alchemy menu` : réglages et lancement de la partie.
 

@@ -81,7 +81,10 @@ public class CobblemonAlchemyClient implements ClientModInitializer {
     }
 
     private static void onWorkshop(Minecraft client, WorkshopPayload payload) {
-        if (client.screen instanceof WorkshopScreen screen) screen.update(payload);
+        if (client.screen instanceof WorkshopScreen screen) {
+            if (payload.outcome().kind() == WorkshopPayload.Outcome.CLOSE.kind()) screen.onClose();
+            else screen.update(payload);
+        }
         // Réponse arrivée après la fermeture de l'atelier : on ne le rouvre pas.
         else if (payload.outcome().kind() == WorkshopPayload.Outcome.NONE.kind() && client.screen == null) client.setScreen(new WorkshopScreen(payload));
     }

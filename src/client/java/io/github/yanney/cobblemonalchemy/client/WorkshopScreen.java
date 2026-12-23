@@ -4,6 +4,7 @@ import com.cobblemon.mod.common.client.gui.summary.widgets.ModelWidget;
 import io.github.yanney.cobblemonalchemy.CobblemonAlchemy;
 import io.github.yanney.cobblemonalchemy.alchemy.RecipeBook;
 import io.github.yanney.cobblemonalchemy.alchemy.Workshop;
+import io.github.yanney.cobblemonalchemy.game.StealJoker;
 import io.github.yanney.cobblemonalchemy.network.HintPayload;
 import io.github.yanney.cobblemonalchemy.network.WorkshopActionPayload;
 import io.github.yanney.cobblemonalchemy.network.WorkshopPayload;
@@ -54,6 +55,8 @@ final class WorkshopScreen extends Screen {
     private static final int SHADOW_DEPTH = 100, SMALL_SHADOW_DEPTH = 20;
     /** Le cadenas attend à gauche de l'équipe ; on le fait glisser sur le Pokémon à protéger. */
     private static final int LOCK_X = 54, LOCK_Y = 201;
+    /** Le joker de vol, à gauche du cadenas ; un clic l'arme ou le désarme. */
+    private static final int JOKER_X = 35, JOKER_Y = 201;
     /** Le dernier indice reste épinglé en haut à droite de la table. */
     private static final int HINT_X = 206, HINT_Y = 20, HINT_SIZE = 28;
     private static final String PADLOCK = "cadenas";
@@ -259,6 +262,10 @@ final class WorkshopScreen extends Screen {
         return lockFree() && x >= LOCK_X && x < LOCK_X + 16 && y >= LOCK_Y && y < LOCK_Y + 16;
     }
 
+    private boolean onJoker(double x, double y) {
+        return data.steal() != StealJoker.OFF && x >= JOKER_X && x < JOKER_X + 16 && y >= JOKER_Y && y < JOKER_Y + 16;
+    }
+
     /** Élément posé sous la souris, celui du dessus d'abord ; le cercle compte aussi. */
     private Token tokenAt(double x, double y) {
         if (first != null && over(first, x, y)) return first;
@@ -310,7 +317,7 @@ final class WorkshopScreen extends Screen {
     private void place(WorkshopPayload.Entry e) {
         clearRing();
         first = new Token(e, RING_X - 8, RING_Y - 8);
-        data = new WorkshopPayload(data.elements(), data.team(), data.tried(), data.total(), data.costs(), data.lock(),
+        data = new WorkshopPayload(data.elements(), data.team(), data.tried(), data.total(), data.costs(), data.lock(), data.steal(),
                 WorkshopPayload.Outcome.NONE);
     }
 
@@ -526,6 +533,10 @@ final class WorkshopScreen extends Screen {
 
     private void team(GuiGraphics g, float partialTick) {
         if (lockFree() && !(held != null && moved && held.id().equals(PADLOCK))) g.blit(SHEET, LOCK_X, LOCK_Y, 400, 128, 16, 16, 512, 256);
+        if (data.steal() != StealJoker.OFF) {
+            g.renderItem(new ItemStack(Items.ENDER_PEARL), JOKER_X, JOKER_Y);
+            if (data.steal() == StealJoker.ARMED) corners(g, JOKER_X, JOKER_Y, BRASS);
+        }
         for (int i = 0; i < data.team().size() && i < 6; i++) {
             WorkshopPayload.Entry e = data.team().get(i);
             int x = TEAM_X + i * TEAM_STEP;
@@ -577,6 +588,9 @@ final class WorkshopScreen extends Screen {
             }
             if (onPadlock(x, y)) FairGui.tooltip(g, font, Component.translatable("workshop.cobblemonalchemy.padlock"),
                     Component.translatable("workshop.cobblemonalchemy.padlock.desc"), mouseX, mouseY);
+            if (onJoker(x, y)) FairGui.tooltip(g, font, Component.translatable("workshop.cobblemonalchemy.joker"),
+                    Component.translatable(data.steal() == StealJoker.ARMED ? "workshop.cobblemonalchemy.joker.armed"
+                            : "workshop.cobblemonalchemy.joker.desc"), mouseX, mouseY);
             if (x >= BADGE_X && x < BADGE_X + BADGES * BADGE_STEP && y >= 0 && y < 16) {
                 g.renderTooltip(font, Component.translatable("workshop.cobblemonalchemy.badges", earnedBadges()), mouseX, mouseY);
             }
@@ -634,6 +648,11 @@ final class WorkshopScreen extends Screen {
         }
         WorkshopPayload.Entry e = token != null ? token.entry : drawerAt(x, y);
         if (e == null) e = teamAt(x, y);
+        if (button == 0 && e == null && onJoker(x, y)) {
+            sound(SoundEvents.ENDER_EYE_LAUNCH, data.steal() == StealJoker.ARMED ? 0.6f : 1.3f);
+            ClientPlayNetworking.send(WorkshopActionPayload.of(WorkshopActionPayload.STEAL));
+            return true;
+        }
         if (e == null && onPadlock(x, y)) e = new WorkshopPayload.Entry(PADLOCK, "", "");
         if (button != 0 || e == null) return super.mouseClicked(mouseX, mouseY, button);
         setFocused(null);

@@ -7,6 +7,7 @@ import io.github.yanney.cobblemonalchemy.config.AlchemyConfig;
 import io.github.yanney.cobblemonalchemy.game.ArenaBattles;
 import io.github.yanney.cobblemonalchemy.game.ArenaStructure;
 import io.github.yanney.cobblemonalchemy.game.GameManager;
+import io.github.yanney.cobblemonalchemy.game.StealJoker;
 import io.github.yanney.cobblemonalchemy.game.TeamChoice;
 import io.github.yanney.cobblemonalchemy.network.AlchemyNetworking;
 import net.fabricmc.api.ModInitializer;
@@ -35,6 +36,7 @@ public class CobblemonAlchemy implements ModInitializer {
         AlchemyNetworking.register();
         ArenaBattles.register();
         CreatedPokemon.register();
+        StealJoker.register();
         RecipeBook.get();
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> AlchemyCommands.register(dispatcher));
         ServerTickEvents.END_SERVER_TICK.register(server -> {

@@ -1,6 +1,7 @@
 # Décisions
 
 ## Choisies par Yann
+- 23/12/2026 : le vol passe par un joker plutôt que par un événement (Yann a demandé l'avis de Gemini, qui choisit aussi le joker).
 - 22/12/2026 (bilan des mods) : ajouter les légendaires manquants et le choix des six avant le combat final.
 - 22/12/2026 : on combine des **éléments** (façon Infinite Craft), pas deux blocs.
 - 22/12/2026 : l'atelier est une table d'alchimiste en textures 16x16, avec des clins d'œil Pokémon (dessinée par `tools/art/workshop_table.py`).
@@ -14,8 +15,9 @@
 ## Choix par défaut de Claude (modifiables)
 - 5 éléments de départ, 60 min, 5 niveaux d'expérience offerts, pas de starter.
 - Coût d'un Pokémon : 1 niveau (commun), 3 (rare), 8 (légendaire). Les combinaisons d'éléments sont gratuites.
-- Le Pokémon fabriqué est réservé 60 s à son créateur, puis volable.
-- Chaque Ball du créateur réussit au moins à 100 % (commun), 75 % (rare) ou 30 % (légendaire) : à l'essai, 5 Balls de suite rataient un Magmar déjà payé 3 niveaux. Un voleur garde les chances de Cobblemon.
+- Un Pokémon fabriqué n'est capturable que par son créateur, sauf joker de vol.
+- Joker de vol (`game/StealJoker`), règles : un par joueur, armé en secret dans l'atelier (perle de l'Ender à gauche du cadenas), désarmable tant qu'il n'a pas servi. Il part au prochain Pokémon rare ou légendaire d'un adversaire : le voleur apparaît de l'autre côté du Pokémon, capture bloquée 6 s, puis 60 s de duel. Trois Poké Balls offertes à chacun, mêmes chances de capture, pas de combat contre ce Pokémon. Vol réussi : la victime récupère la moitié des niveaux payés. Le voleur retourne ensuite où il était. Une seule victime par joueur, et rien dans les deux dernières minutes environ.
+- Chaque Ball du créateur réussit au moins à 100 % (commun), 75 % (rare) ou 30 % (légendaire) : à l'essai, 5 Balls de suite rataient un Magmar déjà payé 3 niveaux. Le voleur, pendant un duel, a les mêmes chances.
 - Les huit badges de Kanto du rebord s'allument avec les éléments découverts.
 - Annulation : contrôlée chaque seconde, PC compris. Une espèce que deux joueurs possèdent disparaît partout et ne peut plus être refaite de la partie. Seule l'espèce exacte compte, et on attend la fin d'un combat en cours. Les Pokémon d'avant la partie ne sont jamais touchés ; l'objet tenu est rendu.
 - Cadenas : un seul Pokémon protégé par joueur, choix définitif. Le double de l'adversaire disparaît quand même. Si toute une équipe est annulée, l'autre joueur gagne sans combat.

@@ -44,6 +44,7 @@ public class FullGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE, batch = "reprise", timeoutTicks = 600)
     public void gameSurvivesRestart(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
+        TestPlayers.clean(helper);
         ServerPlayer a = TestPlayers.join(helper, "Hote", 0), b = TestPlayers.join(helper, "Ami", 1);
         GameManager.start(server, 60);
         helper.runAfterDelay(60, () -> {
@@ -79,6 +80,7 @@ public class FullGameTest implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE, batch = "partie", timeoutTicks = 300000)
     public void fullGame(GameTestHelper helper) {
+        TestPlayers.clean(helper);
         CobblemonEvents.BATTLE_VICTORY.subscribe(Priority.LOWEST, (Consumer<BattleVictoryEvent>) VICTORIES::add);
         var server = helper.getLevel().getServer();
         AlchemyConfig.GameSettings cfg = AlchemyConfig.get().game;
