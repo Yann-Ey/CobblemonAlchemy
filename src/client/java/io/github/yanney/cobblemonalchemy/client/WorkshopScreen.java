@@ -218,7 +218,10 @@ final class WorkshopScreen extends Screen {
         if (sentA != null) sentA.tick();
         if (sentB != null) sentB.tick();
         sparks.removeIf(s -> age - s.born > 14);
-        if (showsPokemon() && outcomeAge == SUSPENSE) burst(RING_X, RING_Y, 26, rarityColor());
+        if (showsPokemon() && outcomeAge == SUSPENSE) {
+            burst(RING_X, RING_Y, 26, rarityColor());
+            if (kind() == Workshop.Kind.POKEMON) BrollMarks.created(PokemonModels.speciesName(data.outcome().id()));
+        }
         // Le Pokémon est apparu devant le joueur : on lui rend la main pour qu'il l'attrape.
         if (kind() == Workshop.Kind.POKEMON && outcomeAge > CLOSE_AFTER && first == null && held == null) onClose();
     }

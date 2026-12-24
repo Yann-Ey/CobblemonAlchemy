@@ -144,5 +144,6 @@
   "steal.cobblemonalchemy.stolen": "%s stolen!",
   "steal.cobblemonalchemy.saved": "%s saved!",
   "steal.cobblemonalchemy.chat": "%s: %s",
-  "steal.cobblemonalchemy.no_battle": "This Pokémon is contested: only a Poké Ball counts."
+  "steal.cobblemonalchemy.no_battle": "This Pokémon is contested: only a Poké Ball counts.",
+  "broll.cobblemonalchemy.created": "Crafted: %s"
 }

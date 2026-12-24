@@ -48,9 +48,15 @@ public class CobblemonAlchemyClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(HintPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> ClientGameState.onHint(payload)));
         ClientPlayNetworking.registerGlobalReceiver(ScenePayload.TYPE, (payload, context) ->
-                context.client().execute(() -> Scenes.play(payload)));
+                context.client().execute(() -> {
+                    Scenes.play(payload);
+                    BrollMarks.scene(payload);
+                }));
         ClientPlayNetworking.registerGlobalReceiver(NoticePayload.TYPE, (payload, context) ->
-                context.client().execute(() -> Notices.add(payload)));
+                context.client().execute(() -> {
+                    Notices.add(payload);
+                    BrollMarks.notice(payload);
+                }));
         ClientPlayNetworking.registerGlobalReceiver(ChoicePayload.TYPE, (payload, context) ->
                 context.client().execute(() -> TeamScreen.onPayload(context.client(), payload)));
         KeyBindingHelper.registerKeyBinding(WORKSHOP_KEY);
