@@ -11,3 +11,7 @@ On combine des éléments dans un atelier portable, façon Infinite Craft, pour 
 
 Minecraft 1.21.1, Fabric, Cobblemon 1.8.4. Pour Groudon, Dialga, Arceus et les autres légendaires absents de Cobblemon, ajouter Complete Cobblemon Collection 1.8.4 (facultatif). Les recettes sont dans `src/main/resources/data/cobblemonalchemy/recipes.json`.
 Le stade n'est pas fourni : copier `arena.nbt` dans `config/cobblemonalchemy/arenas/` (celui du mod gambling est aussi lu).
+
+## Logo
+
+Einstein devant un ballon d'alchimie qui contient une Poké Ball, entouré des éléments, photographié dans le jeu avec le Studio photo de [BrollStudio](https://github.com/Yann-Ey/BrollStudio). Le personnage, le ballon et les éléments ont été faits pour ce mod.
