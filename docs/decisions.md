@@ -35,6 +35,7 @@
 - `modccc` cite aussi des animations absentes : Arceus fermait le jeu à son premier clignement d'yeux, et 40 autres modèles ont le même défaut. `MissingAnimationMixin` (client) joue l'animation du même nom si elle existe ailleurs, sinon rien.
 - Un légendaire apparaît à 8 blocs au lieu de 3 : vu en jeu, Groudon recouvrait le joueur.
 - Choix des six (`game/TeamChoice`) : après la téléportation, 60 s (réglable, 0 = coupé) pour qui a plus de six Pokémon, équipe et PC de la partie. L'ordre des clics est l'ordre d'entrée au combat. Tout le monde prêt : le combat part tout de suite. Temps écoulé : l'équipe est complétée d'office.
+- Les grands moments de la partie sont annoncés au mod B-roll s'il est installé (`BrollMarks`, côté client), pour les repères et les plans extérieurs ; ni paquet réseau ni dépendance en plus.
 
 ## Pas encore fait
 Grand livre (150 éléments, 500 Pokémon).
