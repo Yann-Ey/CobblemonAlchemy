@@ -45,7 +45,7 @@ public final class GameManager {
     private static Random random = new Random();
     private static Long forcedSeed;
     /** Le collage progressif du stade commence au plus tard 60 s avant la fin. */
-    private static final int ARENA_LEAD_SECONDS = 60;
+    private static final int ARENA_LEAD_SECONDS = 90;
     /** Un plantage fait perdre au plus 10 s de partie. */
     private static final int SAVE_EVERY_TICKS = 200;
 
