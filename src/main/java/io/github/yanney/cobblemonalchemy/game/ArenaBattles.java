@@ -77,9 +77,9 @@ public final class ArenaBattles {
         startIn = DELAY_TICKS;
     }
 
-    /** Un combat de la finale est en cours ou va commencer. */
+    /** Choix des équipes, ou combat de la finale en cours ou à venir. */
     private static boolean active() {
-        return holder != null || battleId != null || startIn >= 0;
+        return TeamChoice.open() || holder != null || battleId != null || startIn >= 0;
     }
 
     public static void reset() {

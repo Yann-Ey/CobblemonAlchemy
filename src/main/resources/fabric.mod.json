@@ -22,6 +22,7 @@
     ]
   },
   "mixins": [
+    "cobblemonalchemy.mixins.json",
     {
       "config": "cobblemonalchemy.client.mixins.json",
       "environment": "client"

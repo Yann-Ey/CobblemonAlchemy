@@ -47,6 +47,10 @@ public final class TeamChoice {
 
     private TeamChoice() {}
 
+    static boolean open() {
+        return !PICKS.isEmpty();
+    }
+
     public static void reset() {
         PICKS.clear();
     }
