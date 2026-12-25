@@ -6,6 +6,7 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
+      "io.github.yanney.cobblemonalchemy.gametest.PlayerSavesGameTest",
       "io.github.yanney.cobblemonalchemy.gametest.StealGameTest",
       "io.github.yanney.cobblemonalchemy.gametest.WorkshopGameTest",
       "io.github.yanney.cobblemonalchemy.gametest.CancellationGameTest",
