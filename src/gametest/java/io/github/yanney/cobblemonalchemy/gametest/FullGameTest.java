@@ -130,6 +130,7 @@ public class FullGameTest implements FabricGameTest {
             for (ServerPlayer p : players) {
                 // Un vrai client confirme ses téléportations : sans ça, les chunks autour du joueur ne tournent pas.
                 p.serverLevel().getChunkSource().move(p);
+                fallInBattle(helper, p);
             }
             giveUp(players.get(1));
         });
@@ -173,5 +174,14 @@ public class FullGameTest implements FabricGameTest {
         if (battle == null || battle.getEnded() || battle.getTurn() < 1) return;
         BattleActor actor = battle.getActor(player);
         if (actor != null && actor.getMustChoose()) battle.writeShowdownAction(">forcelose " + actor.getShowdownId());
+    }
+
+    /** Une chute mortelle en plein combat du stade ne doit pas tuer : le combat serait coupé. */
+    private static void fallInBattle(GameTestHelper helper, ServerPlayer p) {
+        if (BattleRegistry.INSTANCE.getBattleByParticipatingPlayer(p) == null) return;
+        p.setInvulnerable(false);
+        p.hurt(p.damageSources().fall(), 1000);
+        p.setInvulnerable(true);
+        helper.assertTrue(p.isAlive(), "personne ne doit mourir au stade");
     }
 }

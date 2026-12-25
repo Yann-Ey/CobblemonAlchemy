@@ -1,6 +1,7 @@
 package io.github.yanney.cobblemonalchemy.gametest;
 
 import com.mojang.authlib.GameProfile;
+import io.github.yanney.cobblemonalchemy.game.ArenaZone;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
@@ -63,9 +64,13 @@ public class StadiumSpawnGameTest implements FabricGameTest {
             before.connection.handleClientCommand(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
             ServerPlayer back = server.getPlayerList().getPlayer(id);
             helper.assertTrue(back.isAlive() && back.getY() == ground, "réapparition sous le stade : " + back.getY());
+            ArenaZone.load(server);
+            helper.assertTrue(ArenaZone.noSpawn(level, corner.offset(4, 25, 4)), "rien n'apparaît dans le stade");
+            helper.assertFalse(ArenaZone.noSpawn(level, corner.offset(4, 1, 4)), "sous le stade, les apparitions continuent");
             for (ServerPlayer p : List.of(first, back)) server.getPlayerList().remove(p);
         } finally {
             Files.deleteIfExists(zone);
+            ArenaZone.load(server);
             level.setDefaultSpawnPos(oldSpawn, oldAngle);
             level.getGameRules().getRule(GameRules.RULE_SPAWN_RADIUS).set(radius, server);
         }
