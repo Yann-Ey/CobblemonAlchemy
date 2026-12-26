@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.png" width="256" alt="Logo de Cobblemon Alchemy">
+</p>
+
 # Cobblemon Alchemy
 
 On combine des éléments dans un atelier portable, façon Infinite Craft, pour fabriquer son équipe de Pokémon. Au bout du temps, combat final dans l'arène.
