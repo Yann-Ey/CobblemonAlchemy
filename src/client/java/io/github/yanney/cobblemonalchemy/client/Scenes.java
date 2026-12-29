@@ -50,11 +50,14 @@ final class Scenes {
 
     static void play(ScenePayload payload) {
         if (payload.kind() == ScenePayload.SIGN) {
+            // Enseigne et chiffre ont la même place : le dernier arrivé remplace l'autre.
+            countStart = 0;
             sign = payload;
             signStart = 0;
             return;
         }
         if (payload.kind() == ScenePayload.COUNT) {
+            sign = null;
             count = payload.title().getString();
             countStart = Util.getMillis();
             return;
